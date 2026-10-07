@@ -35,6 +35,7 @@
             cities: @cities,
             selected_country: params[:country],
             selected_city: params[:city] %>
+      <%= render "games/proto_external", mode: "chip" if params[:proto] == "c" %>
     </div>
   </div>
 
@@ -188,8 +189,13 @@
     <% end %>
   <% end %>
 
+  <% proto = params[:proto] %>
+  <%= render "games/proto_external", mode: "tabs" if proto == "a" %>
+
   <!-- Games grid -->
-  <% if @games.empty? %>
+  <% if proto == "a" && params[:tab] == "ext" %>
+    <%= render "games/proto_external", mode: "ext_grid" %>
+  <% elsif @games.empty? %>
     <div class="rounded-2xl border-2 border-dashed border-gray-200 p-12 text-center dark:border-white/10">
       <svg class="mx-auto w-12 h-12 text-gray-300 mb-3" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
@@ -202,8 +208,10 @@
     </div>
   <% else %>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <% @games.each do |game| %>
+      <% @games.each_with_index do |game, i| %>
         <%= render partial: "games/card", locals: { game: game } %>
+        <%= render "games/proto_external", mode: "carousel" if proto == "b" && (i == 2 || (i == @games.size - 1 && @games.size < 3)) %>
+        <%= render "games/proto_external", mode: "card", index: i / 2 if proto == "c" && params[:all] != "0" && i.odd? %>
       <% end %>
     </div>
   <% end %>

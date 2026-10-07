@@ -20,7 +20,7 @@ class GamesController < ApplicationController
     normalize_location_params!(city_country_map)
 
     canonical_path = canonical_games_path_for(city_country_map)
-    if request.get? && canonical_path.present? && request.fullpath != canonical_path
+    if request.get? && canonical_path.present? && request.fullpath != canonical_path && params[:proto].blank?
       redirect_to canonical_path, status: :moved_permanently and return
     end
 
