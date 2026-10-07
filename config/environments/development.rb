@@ -72,4 +72,6 @@ Rails.application.configure do
 
   # Allow ngrok subdomains when testing locally via ngrok
   config.hosts << /\A[A-Za-z0-9\-]+\.ngrok-free\.dev\z/
+  # Языковые поддомены локально: ru.getcourt.localhost, es.getcourt.localhost.
+  config.hosts << ".getcourt.localhost"
 end

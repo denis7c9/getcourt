@@ -149,6 +149,22 @@ es:
       open: Llevar el marcador
       live: "Partido en juego: abrir el marcador"
   games:
+    external:
+      tab_ours: "GetCourt"
+      tab_other: "Otras plataformas"
+      lead: "Jugadores y solicitudes de %{source}. Toca para apuntarte en su app."
+      none: "Aún no hay otras plataformas en esta ciudad."
+      empty: "Aquí aparecerán jugadores y solicitudes de otras plataformas cuando cubramos tu ciudad."
+      tip_label: "Cómo añadir una plataforma"
+      tip: "¿Quieres que tu plataforma aparezca aquí? Escríbenos a"
+      booking: "inscripción en su web"
+      ready: "Hoy, %{window}"
+      ready_count:
+        one: "%{count} jugador listo para jugar hoy"
+        other: "%{count} jugadores listos para jugar hoy"
+      singles: "Individual"
+      doubles: "Dobles"
+      needed: "faltan %{count}"
     court_pending: Pista aún sin elegir
     show:
       win_chances:

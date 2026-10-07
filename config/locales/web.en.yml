@@ -149,6 +149,22 @@ en:
       open: Keep score on the scoreboard
       live: Match in progress — open the scoreboard
   games:
+    external:
+      tab_ours: "GetCourt"
+      tab_other: "Other platforms"
+      lead: "Players and requests from %{source}. Tap to sign up in their app."
+      none: "No other platforms in this city yet."
+      empty: "Players and requests from other platforms will appear here once we cover your city."
+      tip_label: "How to add a platform"
+      tip: "Want your platform listed here? Email us at"
+      booking: "sign up on their side"
+      ready: "Today, %{window}"
+      ready_count:
+        one: "%{count} player ready to play today"
+        other: "%{count} players ready to play today"
+      singles: "Singles"
+      doubles: "Doubles"
+      needed: "%{count} needed"
     court_pending: Court not chosen yet
     show:
       win_chances:
