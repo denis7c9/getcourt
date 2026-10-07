@@ -10,7 +10,7 @@
     { kind: :player, name: "Ирина В.", rating: "4.00", window: "20:00–23:00", initials: "ИВ" }
   ]
   source = "Setka360"
-  badge = ->(extra = "") { tag.span("↗ #{source}", class: "inline-flex items-center rounded-full bg-lime-300/90 px-2 py-0.5 text-[11px] font-semibold text-gray-900 #{extra}") }
+  badge = ->(extra = "") { tag.span(source, class: "inline-flex items-center rounded-full bg-lime-500/15 px-2 py-0.5 text-[11px] font-semibold text-lime-800 ring-1 ring-lime-600/25 dark:bg-lime-300/10 dark:text-lime-200/90 dark:ring-lime-300/20 #{extra}") }
 %>
 
 <% case mode %>
@@ -35,22 +35,6 @@
     <% end %>
   </a>
 
-<% when "carousel" %>
-  <section class="col-span-full -mx-4 sm:mx-0">
-    <div class="flex items-baseline justify-between px-4 sm:px-0">
-      <h3 class="text-base font-bold text-gray-900 dark:text-slate-100">Ещё рядом на других площадках</h3>
-      <a href="#" class="text-sm font-medium text-indigo-600 dark:text-indigo-300">Все ↗</a>
-    </div>
-    <p class="px-4 text-xs text-gray-500 sm:px-0 dark:text-slate-400">Готовы играть сегодня в <%= source %> — запись в их приложении</p>
-    <div class="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:px-0">
-      <% items.each_with_index do |_, i| %>
-        <div class="w-60 shrink-0 snap-start">
-          <%= render "games/proto_external", mode: "card", index: i %>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
 <% when "tabs" %>
   <% ext = params[:tab] == "ext" %>
   <div class="mb-4 grid grid-cols-2 rounded-xl bg-gray-100 p-1 text-sm font-semibold dark:bg-slate-800">
@@ -58,7 +42,7 @@
       GetCourt <span class="ml-1 rounded-full bg-indigo-100 px-1.5 text-xs text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"><%= @games.size %></span>
     <% end %>
     <%= link_to "#{request.path}?tab=ext", class: "rounded-lg px-3 py-2 text-center #{ext ? "bg-white text-gray-900 shadow dark:bg-slate-700 dark:text-white" : "text-gray-500 dark:text-slate-400"}" do %>
-      Другие площадки ↗ <span class="ml-1 rounded-full bg-lime-200 px-1.5 text-xs text-gray-900"><%= items.size %></span>
+      Другие площадки
     <% end %>
   </div>
 
@@ -70,10 +54,4 @@
     <% end %>
   </div>
 
-<% when "chip" %>
-  <% on = params[:all] != "0" %>
-  <%= link_to "#{request.path}?all=#{on ? 0 : 1}", class: "mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold #{on ? "bg-lime-300 text-gray-900" : "bg-white/15 text-white"}" do %>
-    <span class="inline-flex h-4 w-4 items-center justify-center rounded border <%= on ? "border-gray-900" : "border-white/70" %>"><%= "✓" if on %></span>
-    Искать везде · GetCourt + <%= source %>
-  <% end %>
 <% end %>

@@ -111,7 +111,7 @@ Rails.application.routes.draw do
   resources :events, only: [ :show ], constraints: { id: /[a-z0-9-]+/ }
   root "games#index"
   # Прототипы внешних площадок на главной — только локально.
-  get "/proto/:proto", to: "games#index", constraints: { proto: /[abc]/ } if Rails.env.development?
+  get "/proto/:proto", to: "games#index", constraints: { proto: /a/ } if Rails.env.development?
   resources :games, except: [ :index ], constraints: { id: /\d+/ } do
     resource :weather, only: :show
     resource :scoreboard, only: %i[show create edit update], controller: "game_scoreboards" do

@@ -35,7 +35,6 @@
             cities: @cities,
             selected_country: params[:country],
             selected_city: params[:city] %>
-      <%= render "games/proto_external", mode: "chip" if params[:proto] == "c" %>
     </div>
   </div>
 
@@ -208,10 +207,8 @@
     </div>
   <% else %>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <% @games.each_with_index do |game, i| %>
+      <% @games.each do |game| %>
         <%= render partial: "games/card", locals: { game: game } %>
-        <%= render "games/proto_external", mode: "carousel" if proto == "b" && (i == 2 || (i == @games.size - 1 && @games.size < 3)) %>
-        <%= render "games/proto_external", mode: "card", index: i / 2 if proto == "c" && params[:all] != "0" && i.odd? %>
       <% end %>
     </div>
   <% end %>
