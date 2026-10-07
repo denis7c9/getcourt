@@ -188,7 +188,8 @@
     <% end %>
   <% end %>
 
-  <% proto = params[:proto] %>
+  <%# Прототип внешних площадок — только локально. %>
+  <% proto = "a" if Rails.env.development? %>
   <%= render "games/proto_external", mode: "tabs" if proto == "a" %>
 
   <!-- Games grid -->
