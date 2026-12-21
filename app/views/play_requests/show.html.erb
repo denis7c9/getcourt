@@ -2,7 +2,11 @@
 <% manages_request = can_manage?(@play_request) %>
 <% action_classes = "inline-flex rounded-lg border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-500/40 dark:text-indigo-300 dark:hover:bg-indigo-500/10" %>
 <% city_record = @play_request.city_record %>
-<% source_url = PlayRequest.source_from(@play_request.source_url) %>
+<% source_url = PlayRequest.source_from(@play_request.source_url) || PlayRequest.external_source_from(@play_request.source_url) %>
+<% is_threads = @play_request.threads_source? %>
+<% source_link_label = is_threads ? t("play_requests.original_post") : t("play_requests.external_post", source: @play_request.source_label) %>
+<% reply_cta_label = is_threads ? t("play_requests.reply_to_author_on_threads") : t("play_requests.reply_to_author_on_source", source: @play_request.source_label) %>
+<% reply_hint = is_threads ? t("play_requests.reply_to_author_hint") : t("play_requests.reply_to_author_external_hint", source: @play_request.source_label) %>
 <% locality = [@play_request.city, city_record&.region].compact_blank.join(", ") %>
 <% country_name = LocationFilters::COUNTRY_NAMES[city_record&.country_code] %>
 <p class="mx-auto mb-3 max-w-2xl text-sm"><%= link_to "← #{t("games.show.back_to_games")}", root_path, class: "text-indigo-700 hover:underline dark:text-indigo-300" %></p>
@@ -18,7 +22,7 @@
   <div class="space-y-2 break-words">
     <%= simple_format(h(@play_request.description), {}, sanitize: false) %>
     <% if source_url %>
-      <%= link_to t("play_requests.original_post"), source_url, target: "_blank", rel: "noopener noreferrer", class: "text-indigo-700 underline dark:text-indigo-300" %>
+      <%= link_to source_link_label, source_url, target: "_blank", rel: "noopener noreferrer", class: "text-indigo-700 underline dark:text-indigo-300" %>
       <% if (embed_url = PlayRequest.threads_embed_url(source_url)) %>
         <%= tag.iframe src: embed_url, sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox",
               title: t("play_requests.original_post"), loading: "lazy", referrerpolicy: "no-referrer", allowfullscreen: true,
@@ -76,8 +80,8 @@
   <section id="respond" class="border-t border-gray-200 pt-4 dark:border-white/10">
     <% if source_url && !manages_request %>
       <div class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10" data-testid="reply-to-author-box">
-        <p class="text-sm text-gray-700 dark:text-slate-200"><%= t("play_requests.reply_to_author_hint") %></p>
-        <%= link_to "#{t("play_requests.reply_to_author_on_threads")} ↗", source_url, target: "_blank", rel: "noopener noreferrer",
+        <p class="text-sm text-gray-700 dark:text-slate-200"><%= reply_hint %></p>
+        <%= link_to "#{reply_cta_label} ↗", source_url, target: "_blank", rel: "noopener noreferrer",
               class: "mt-2 inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" %>
       </div>
     <% end %>

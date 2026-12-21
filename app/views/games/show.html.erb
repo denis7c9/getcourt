@@ -161,7 +161,8 @@
             <%# Escaped first, so any markup the organizer typed shows up as text instead of being stripped. %>
             <%= simple_format(h(@game.comment), {}, sanitize: false) %>
             <% if @play_request %>
-              <%= link_to t("play_requests.original_post"), @play_request.source_url, target: "_blank", rel: "noopener noreferrer", class: "text-indigo-700 underline dark:text-indigo-300" %>
+              <% original_link_label = @play_request.threads_source? ? t("play_requests.original_post") : t("play_requests.external_post", source: @play_request.source_label) %>
+              <%= link_to original_link_label, @play_request.source_url, target: "_blank", rel: "noopener noreferrer", class: "text-indigo-700 underline dark:text-indigo-300" %>
               <%= button_tag t("play_requests.copy_game_link"), type: "button", class: "ml-3 text-sm text-indigo-700 underline dark:text-indigo-300",
                     data: { controller: "clipboard", action: "clipboard#copy", clipboard_text_value: game_url(@game), clipboard_success_label_value: t("play_requests.link_copied") } %>
             <% end %>

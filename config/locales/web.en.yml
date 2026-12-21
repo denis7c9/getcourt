@@ -2,6 +2,7 @@
 en:
   layout:
     toggle_theme: Toggle theme
+    toggle_snow: Toggle snow
   sessions:
     email_label: Email
     code_label: Code
@@ -472,6 +473,7 @@ en:
         other: "%{count} games"
   play_requests:
     threads_label: Looking from Threads
+    external_label: "From %{source}"
     count:
       one: "%{count} request"
       other: "%{count} requests"
@@ -507,8 +509,11 @@ en:
     description: Description
     source_url: Threads link
     original_post: Post on Threads
+    external_post: "Open on %{source}"
     reply_to_author_on_threads: Reply to author on Threads
+    reply_to_author_on_source: "Open on %{source}"
     reply_to_author_hint: To contact the original author directly, reply in their Threads post. Responses submitted below notify the GetCourt member who shared this request.
+    reply_to_author_external_hint: "To contact the author or join this game directly, open the original listing on %{source}. Responses submitted below notify the GetCourt service account."
     schedule: Proposed time and court
     date: Date
     time: Time

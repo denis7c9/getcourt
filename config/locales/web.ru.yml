@@ -2,6 +2,7 @@
 ru:
   layout:
     toggle_theme: Переключить тему
+    toggle_snow: Включить/выключить снег
   sessions:
     email_label: Email
     code_label: Код
@@ -480,6 +481,7 @@ ru:
         other: "%{count} игры"
   play_requests:
     threads_label: Поиск в Threads
+    external_label: "Заявка с %{source}"
     count:
       one: "%{count} заявка"
       few: "%{count} заявки"
@@ -517,8 +519,11 @@ ru:
     description: Описание
     source_url: Ссылка на Threads
     original_post: Пост в Threads
+    external_post: "Открыть в %{source}"
     reply_to_author_on_threads: Ответить автору в Threads
+    reply_to_author_on_source: "Перейти в %{source}"
     reply_to_author_hint: Чтобы ответить напрямую автору поста, перейдите к оригиналу в Threads. Отклик через форму ниже придёт пользователю GetCourt, который добавил эту заявку.
+    reply_to_author_external_hint: "Чтобы ответить напрямую автору или записаться на игру, перейдите в %{source}. Отклик через форму ниже придёт сервисному аккаунту GetCourt."
     schedule: Предложенное время и корт
     date: Дата
     time: Время
