@@ -62,7 +62,7 @@ module ExternalRequests
       end
 
       PlayRequest.expired.where(user: user, source_url: normalized_url).delete_all
-      if PlayRequest.open.exists?(user: user, source_url: normalized_url)
+      if PlayRequest.exists?(user: user, source_url: normalized_url)
         result.skipped += 1
         return
       end
@@ -70,7 +70,8 @@ module ExternalRequests
       attrs = enrich_with_ai(item)
       city = attrs[:city].to_s.strip
       description = attrs[:description].to_s.strip
-      if city.blank? || description.blank?
+      proposed_date = parse_date(attrs[:proposed_date])
+      if city.blank? || description.blank? || (proposed_date.present? && proposed_date < Time.zone.today)
         result.skipped += 1
         return
       end
@@ -83,7 +84,7 @@ module ExternalRequests
         city: city.truncate(100),
         skill_level: attrs[:skill_level].to_s.strip.truncate(100).presence,
         description: description.truncate(500),
-        proposed_date: parse_date(attrs[:proposed_date]),
+        proposed_date: proposed_date,
         proposed_time: parse_time(attrs[:proposed_time]),
         court_name: attrs[:court_name].to_s.strip.truncate(100).presence,
         published_at: Time.current

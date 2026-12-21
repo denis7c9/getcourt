@@ -27,29 +27,38 @@ module ExternalRequests
 
     private
 
-    def perform(method, url, payload = nil, redirects_left: MAX_REDIRECTS)
+    def perform(method, url, payload = nil, redirects_left: MAX_REDIRECTS, send_credentials: true)
       uri = URI.parse(url.to_s)
-      raise ArgumentError, "Unsupported URL scheme: #{uri.scheme}" unless %w[http https].include?(uri.scheme)
+      raise ArgumentError, "Unsupported URL scheme: #{uri.scheme}" unless %w[http https].include?(uri.scheme&.downcase)
 
       req = build_request(method, uri, payload)
-      apply_headers(req)
+      apply_headers(req, send_credentials: send_credentials)
 
       response = Net::HTTP.start(
         uri.host,
         uri.port,
-        use_ssl: uri.scheme == "https",
+        use_ssl: uri.scheme&.downcase == "https",
         open_timeout: 10,
         read_timeout: 20
       ) { |http| http.request(req) }
 
-      store_cookies(response)
+      store_cookies(response) if send_credentials
 
       if response.is_a?(Net::HTTPRedirection) && redirects_left.positive? && response["location"].present?
-        location = URI.join(uri, response["location"]).to_s
-        return perform(:get, location, nil, redirects_left: redirects_left - 1)
+        location_uri = URI.join(uri, response["location"])
+        next_scheme = location_uri.scheme&.downcase
+        return response unless %w[http https].include?(next_scheme)
+        return response if uri.scheme&.downcase == "https" && next_scheme != "https"
+
+        same_origin = send_credentials && origin_for(uri) == origin_for(location_uri)
+        return perform(:get, location_uri.to_s, nil, redirects_left: redirects_left - 1, send_credentials: same_origin)
       end
 
       response
+    end
+
+    def origin_for(uri)
+      [ uri.scheme&.downcase, uri.host&.downcase, uri.port ]
     end
 
     def build_request(method, uri, payload)
@@ -70,9 +79,11 @@ module ExternalRequests
       end
     end
 
-    def apply_headers(req)
+    def apply_headers(req, send_credentials: true)
       req["User-Agent"] = USER_AGENT
       req["Accept"] = "application/json, text/html;q=0.9, */*;q=0.8"
+      return unless send_credentials
+
       req["Authorization"] = "Bearer #{@bearer_token}" if @bearer_token
       req["Cookie"] = cookie_header if @cookies.any?
       @extra_headers.each { |key, value| req[key] = value if value.present? }
