@@ -1,0 +1,143 @@
+/* Winter seasonal snow overlay & frosted edges */
+
+.winter-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.winter-snow-hidden .winter-snow-canvas,
+.winter-snow-hidden .winter-snow-drift,
+.winter-snow-hidden .winter-header-snow {
+  opacity: 0;
+}
+
+.winter-header-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 10px;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.35s ease;
+}
+
+.winter-header-snow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.winter-header-snow-fill {
+  fill: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 1px 1.5px rgba(148, 175, 225, 0.4));
+}
+
+.dark .winter-header-snow-fill {
+  fill: rgba(226, 238, 255, 0.22);
+  filter: drop-shadow(0 1px 3px rgba(186, 220, 255, 0.25));
+}
+
+.winter-snow-drift {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.35s ease;
+}
+
+@media (max-width: 767px) {
+  .winter-snow-drift {
+    bottom: 56px;
+    height: 28px;
+  }
+}
+
+.winter-snow-drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.winter-snow-drift-back {
+  fill: rgba(219, 234, 254, 0.55);
+}
+
+.winter-snow-drift-front {
+  fill: rgba(255, 255, 255, 0.72);
+}
+
+.dark .winter-snow-drift-back {
+  fill: rgba(148, 185, 235, 0.08);
+}
+
+.dark .winter-snow-drift-front {
+  fill: rgba(226, 238, 255, 0.12);
+}
+
+.winter-snow-toggle {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.82);
+  color: rgb(79, 70, 229);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.winter-snow-toggle:hover {
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.winter-snow-toggle[aria-pressed="false"] {
+  opacity: 0.55;
+  color: rgb(100, 116, 139);
+}
+
+.dark .winter-snow-toggle {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+  color: rgb(186, 230, 253);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.dark .winter-snow-toggle[aria-pressed="false"] {
+  color: rgb(148, 163, 184);
+}
+
+@media (max-width: 767px) {
+  .winter-snow-toggle {
+    left: 10px;
+    bottom: 72px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow-canvas,
+  .winter-snow-drift,
+  .winter-header-snow {
+    transition: none;
+  }
+}

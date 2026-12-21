@@ -2,6 +2,7 @@
 es:
   layout:
     toggle_theme: Cambiar tema
+    toggle_snow: Activar/desactivar nieve
   sessions:
     email_label: Email
     code_label: Código
@@ -476,6 +477,7 @@ es:
         other: "%{count} partidos"
   play_requests:
     threads_label: Búsqueda en Threads
+    external_label: "Desde %{source}"
     count:
       one: "%{count} solicitud"
       other: "%{count} solicitudes"
@@ -511,8 +513,11 @@ es:
     description: Descripción
     source_url: Enlace a Threads
     original_post: Publicación en Threads
+    external_post: "Abrir en %{source}"
     reply_to_author_on_threads: Responder al autor en Threads
+    reply_to_author_on_source: "Abrir en %{source}"
     reply_to_author_hint: Para contactar directamente con el autor original, responde en su publicación de Threads. Las respuestas enviadas abajo notifican al miembro de GetCourt que compartió esta solicitud.
+    reply_to_author_external_hint: "Para contactar con el autor o apuntarte directamente, abre la publicación original en %{source}. Las respuestas enviadas abajo notifican a la cuenta de servicio de GetCourt."
     schedule: Horario y pista propuestos
     date: Fecha
     time: Hora

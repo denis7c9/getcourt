@@ -68,3 +68,8 @@ production:
   outreach_emails:
     class: OutreachEmailJob
     schedule: at 1pm every weekday
+  # Ежедневный импорт игр и заявок со сторонних площадок (RallyMate, Setka360).
+  # Пока ENV-переменные не заданы, задача молча завершается.
+  import_external_requests:
+    class: ImportExternalRequestsJob
+    schedule: at 8am every day

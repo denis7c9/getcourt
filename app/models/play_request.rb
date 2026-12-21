@@ -3,13 +3,19 @@ class PlayRequest < ApplicationRecord
   LIFETIME = 24.hours
   THREADS_URL = %r{https?://(?:www\.)?threads\.(?:com|net)/(?:@[\w.]+/post/|t/|share/)[\w-]+}i
   THREADS_SHARE_PATH = %r{\A/share/}i
+  DEFAULT_EXTERNAL_HOSTS = %w[rallymate.ru t.me telegram.me].freeze
+  SOURCE_LABELS = {
+    "threads" => "Threads",
+    "rallymate" => "RallyMate",
+    "setka360" => "Setka360"
+  }.freeze
 
   belongs_to :user
   belongs_to :game, optional: true
   belongs_to :city_record, class_name: "City", foreign_key: :city_id, optional: true
   has_many :responses, class_name: "PlayRequestResponse", dependent: :destroy
 
-  normalizes :source_url, with: ->(value) { source_from(value) }
+  normalizes :source_url, with: ->(value) { source_from(value) || external_source_from(value) }
   normalizes :city, :skill_level, :description, :court_name, with: ->(value) { value.strip }
 
   before_validation :resolve_city, if: :will_save_change_to_city?
@@ -40,6 +46,58 @@ class PlayRequest < ApplicationRecord
   def self.threads_embed_url(value)
     url = source_from(value)
     "#{url}/embed/" if url && !URI(url).path.match?(THREADS_SHARE_PATH)
+  end
+
+  def self.external_source_from(value)
+    raw = value.to_s.strip
+    return if raw.blank?
+
+    uri = URI.parse(raw)
+    return unless %w[http https].include?(uri.scheme&.downcase) && uri.host.present?
+
+    host = uri.host.downcase.delete_prefix("www.")
+    return unless allowed_external_hosts.any? { |allowed| host == allowed || host.end_with?(".#{allowed}") }
+
+    uri.fragment = nil
+    uri.to_s
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def self.allowed_external_hosts
+    env_hosts = ENV.fetch("EXTERNAL_REQUESTS_ALLOWED_HOSTS", "").split(",").map(&:strip)
+    url_hosts = %w[RALLYMATE_BASE_URL RALLYMATE_GAMES_URL SETKA360_API_URL SETKA360_WEBAPP_URL].filter_map do |key|
+      value = ENV[key].to_s.strip
+      next if value.blank?
+
+      URI.parse(value).host
+    rescue URI::InvalidURIError
+      nil
+    end
+    (DEFAULT_EXTERNAL_HOSTS + env_hosts + url_hosts).map { |host| host.downcase.delete_prefix("www.") }.reject(&:blank?).uniq
+  end
+
+  def threads_source?
+    self.class.source_from(source_url).present?
+  end
+
+  def source_key
+    return "threads" if threads_source?
+
+    uri = URI.parse(source_url.to_s)
+    host = uri.host.to_s.downcase.delete_prefix("www.")
+    return "rallymate" if host == "rallymate.ru" || host.end_with?(".rallymate.ru")
+    return "setka360" if %w[t.me telegram.me].include?(host) && uri.path.to_s.downcase.include?("setka360")
+
+    "external"
+  rescue URI::InvalidURIError
+    "external"
+  end
+
+  def source_label
+    SOURCE_LABELS[source_key] || URI.parse(source_url.to_s).host&.delete_prefix("www.") || "External"
+  rescue URI::InvalidURIError
+    "External"
   end
 
   def self.location_override_for(city_name)

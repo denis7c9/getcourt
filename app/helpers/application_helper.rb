@@ -37,6 +37,14 @@ module ApplicationHelper
     Date.current < WALLCHART_BANNER_UNTIL
   end
 
+  def winter_season?(date = Time.zone.today)
+    case ENV["WINTER_SNOW"].to_s.strip
+    when "1", "true", "on" then true
+    when "0", "false", "off" then false
+    else [ 12, 1, 2 ].include?(date.month)
+    end
+  end
+
   # The single Wallchart '26 final: the active, not-yet-finished featured match
   # that kicks off within the promo season. The start-date bound keeps the promo
   # copy off unrelated matches featured after the tournament.

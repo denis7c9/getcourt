@@ -3,6 +3,7 @@
 
 @import "../stylesheets/player_statistics.css";
 @import "../stylesheets/featured_match.css";
+@import "../stylesheets/winter_snow.css";
 
 @layer base {
   html {
