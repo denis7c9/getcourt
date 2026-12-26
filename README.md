@@ -3,9 +3,6 @@
 ## Status
 
 [![CI](https://github.com/denis7c9/getcourt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/denis7c9/getcourt/actions/workflows/ci.yml)
-![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/coverage.json)
-![Ruby](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/ruby.json)
-![Rails](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/rails.json)
 
 Website: https://getcourt.co/
 
