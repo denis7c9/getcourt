@@ -102,5 +102,5 @@ fi
 
 echo
 echo "Pushed $NEXT. Watch the release being cut:"
-echo "  https://github.com/denis1011101/getcourt/actions/workflows/release.yml"
+echo "  https://github.com/denis7c9/getcourt/actions/workflows/release.yml"
 echo "The server deploys it within five minutes; the Telegram report will say Social: ..."

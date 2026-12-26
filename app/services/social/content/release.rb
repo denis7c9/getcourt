@@ -27,7 +27,7 @@ module Social
       # .env-example держит GITHUB_REPO= пустым — пустая строка тоже дефолт,
       # как и в script/deploy.
       def self.repo
-        ENV["GITHUB_REPO"].presence || "denis1011101/getcourt"
+        ENV["GITHUB_REPO"].presence || "denis7c9/getcourt"
       end
 
       # Репозиторий публичный — токен не нужен, а один запрос на релиз в лимит

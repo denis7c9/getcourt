@@ -20,7 +20,7 @@ class Social::Content::ReleaseTest < ActiveSupport::TestCase
     assert_includes text, "Moscow time. #GetCourt"
     assert_not_includes text, "What's Changed"
     assert_not_includes text, "игрока"
-    assert text.end_with?("\n\nhttps://github.com/denis1011101/getcourt/releases/tag/v1.4.0")
+    assert text.end_with?("\n\nhttps://github.com/denis7c9/getcourt/releases/tag/v1.4.0")
     assert_equal "v1.4.0", content.dedup_key
     assert_equal "release", content.kind
   end
@@ -49,7 +49,7 @@ class Social::Content::ReleaseTest < ActiveSupport::TestCase
     text = content.text(locale: :en, limit: Social::BlueskyPostingService::TEXT_LIMIT)
 
     assert_operator Social::RichText.grapheme_length(text), :<=, Social::BlueskyPostingService::TEXT_LIMIT
-    assert text.end_with?("\n\nhttps://github.com/denis1011101/getcourt/releases/tag/v1.4.0")
+    assert text.end_with?("\n\nhttps://github.com/denis7c9/getcourt/releases/tag/v1.4.0")
     assert_includes text, "…"
   end
 
@@ -115,7 +115,7 @@ class Social::Content::ReleaseTest < ActiveSupport::TestCase
       Social::Content::Release.fetch("v1.4.0")
     end
 
-    assert_equal "https://api.github.com/repos/denis1011101/getcourt/releases/tags/v1.4.0", seen.to_s
+    assert_equal "https://api.github.com/repos/denis7c9/getcourt/releases/tags/v1.4.0", seen.to_s
   end
 
   private
@@ -124,7 +124,7 @@ class Social::Content::ReleaseTest < ActiveSupport::TestCase
     Social::Content::Release.new("v1.4.0", release: {
       "tag_name" => "v1.4.0",
       "draft" => draft,
-      "html_url" => "https://github.com/denis1011101/getcourt/releases/tag/v1.4.0",
+      "html_url" => "https://github.com/denis7c9/getcourt/releases/tag/v1.4.0",
       "body" => body
     })
   end

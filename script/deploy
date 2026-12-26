@@ -34,7 +34,7 @@ fi
 APP_DIR="${APP_DIR:-$DEFAULT_APP_DIR}"
 APP_USER="${APP_USER:-www-data}"
 RVM_SCRIPT="${RVM_SCRIPT:-/usr/local/rvm/scripts/rvm}"
-GITHUB_REPO="${GITHUB_REPO:-denis1011101/getcourt}"
+GITHUB_REPO="${GITHUB_REPO:-denis7c9/getcourt}"
 SERVICE="${SERVICE:-getcourt-web}"
 LOG_FILE="$APP_DIR/log/deploy.log"
 LOCK_FILE="/tmp/getcourt-deploy.lock"
