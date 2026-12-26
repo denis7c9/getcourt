@@ -22,7 +22,7 @@ class ExternalRequests::ImporterTest < ActiveSupport::TestCase
           city: "Moscow",
           sport: "Tennis",
           skill_level: "intermediate",
-          date: "2026-12-22",
+          date: Date.tomorrow.iso8601,
           time: "19:30",
           court_name: "Luzhniki"
         }
