@@ -18,7 +18,7 @@ GetCourt is a Ruby on Rails app for organizing local racket-sport games:
 - Public games JSON API (`/api/v1/games`) and an **MCP** endpoint (`/mcp`) over it — see `docs/api-and-mcp.md`
 
 Main technologies:
-- Ruby 4.0 / Rails 8.1
+- Ruby 4.1 / Rails 8.1
 - Hotwire (Turbo + Stimulus), Propshaft + importmap
 - Tailwind CSS
 - SQLite (dev + production), Solid Queue / Solid Cache / Solid Cable

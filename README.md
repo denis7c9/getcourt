@@ -2,7 +2,7 @@
 
 ## Status
 
-[![CI](https://github.com/denis1011101/getcourt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/denis1011101/getcourt/actions/workflows/ci.yml)
+[![CI](https://github.com/denis7c9/getcourt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/denis7c9/getcourt/actions/workflows/ci.yml)
 ![Coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/coverage.json)
 ![Ruby](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/ruby.json)
 ![Rails](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/denis1011101/72e5fc03477a6808b5feb024041ade22/raw/rails.json)
@@ -25,7 +25,7 @@ Main features
 - Public JSON API over upcoming games and an MCP server on top of it
 
 Main technologies
-- Ruby 4.0 / Ruby on Rails 8.1
+- Ruby 4.1 / Ruby on Rails 8.1
 - Hotwire (Turbo + Stimulus) for interactivity, Propshaft + importmap for assets
 - Tailwind CSS for styling
 - SQLite for development and production
