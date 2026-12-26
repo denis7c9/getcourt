@@ -2,6 +2,10 @@
 # спрашивает releases/latest), так что мерж в main сам по себе ничего не выкатывает.
 #
 # Два входа:
+#   - merge/push в main: после зелёного CI workflow_run сам выпускает релиз.
+#     Если в этом релизе менялся файл .github/release-highlights.txt, его текст
+#     уходит в Highlights (до 200 символов, английский); если нет — тихий релиз
+#     без поста в соцсети.
 #   - script/release с машины: он тегает main и пушит тег, Highlights лежат в
 #     сообщении аннотированного тега — сюда приходим по push;
 #   - Actions → Release → Run workflow: версию и Highlights вводим в форме.
@@ -11,6 +15,10 @@
 name: Release
 
 on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
@@ -34,6 +42,10 @@ permissions:
 
 jobs:
   release:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -45,17 +57,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+          ref: ${{ github.event_name == 'push' && github.ref || (github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main') }}
           fetch-depth: 0
           fetch-tags: true
 
-      # По push тег уже есть — берём его и его сообщение. По dispatch версию
-      # считаем от последнего тега, Highlights — из формы.
+      # По push тег уже есть — берём его и его сообщение. По workflow_run на main
+      # берём .github/release-highlights.txt, только если он менялся с прошлого
+      # тега v* (иначе не дублируем старый анонс). По dispatch — из формы.
       - name: Resolve tag and highlights
         id: release
         env:
           INPUT_HIGHLIGHTS: ${{ inputs.highlights }}
         run: |
+          SKIP="false"
+          TAG=""
+          HIGHLIGHTS=""
+
           if [[ "${{ github.event_name }}" == "push" ]]; then
             TAG="${GITHUB_REF_NAME}"
             if ! git merge-base --is-ancestor "$TAG" origin/main; then
@@ -66,14 +83,26 @@ jobs:
             # сообщение коммита, и оно уехало бы в соцсети как Highlights.
             if [[ "$(git tag -l --format='%(objecttype)' "$TAG")" == "tag" ]]; then
               HIGHLIGHTS=$(git tag -l --format='%(contents)' "$TAG")
+            fi
+          elif [[ "${{ github.event_name }}" == "workflow_run" ]]; then
+            EXISTING=$(git tag --points-at HEAD 'v*' | head -n 1 || true)
+            if [[ -n "$EXISTING" ]]; then
+              echo "HEAD already tagged as $EXISTING — skipping auto-release."
+              SKIP="true"
             else
-              HIGHLIGHTS=""
+              LAST=$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)
+              if [[ -f .github/release-highlights.txt ]]; then
+                if [[ -z "$LAST" ]] || ! git diff --quiet "$LAST" HEAD -- .github/release-highlights.txt; then
+                  HIGHLIGHTS=$(awk 'NF{found=1} found' .github/release-highlights.txt | sed -e 's/[[:space:]]*$//')
+                fi
+              fi
             fi
           else
-            TAG=""
             HIGHLIGHTS="$INPUT_HIGHLIGHTS"
           fi
+
           {
+            echo "skip=$SKIP"
             echo "tag=$TAG"
             echo "highlights<<EOF"
             printf '%s\n' "$HIGHLIGHTS"
@@ -86,6 +115,7 @@ jobs:
       # на этом SHA должен быть success. Просто «есть хоть один успешный» не
       # годится — после него мог упасть повторный прогон, и деплой его увидит.
       - name: Require green CI on main
+        if: steps.release.outputs.skip != 'true' && github.event_name != 'workflow_run'
         run: |
           SHA=$(git rev-parse HEAD)
           CONCLUSION=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$SHA&status=completed&per_page=1" \
@@ -103,6 +133,7 @@ jobs:
           esac
 
       - name: Check highlights length
+        if: steps.release.outputs.skip != 'true'
         env:
           HIGHLIGHTS: ${{ steps.release.outputs.highlights }}
         run: |
@@ -118,9 +149,11 @@ jobs:
           fi
 
       - name: Compute version
+        if: steps.release.outputs.skip != 'true'
         id: version
         env:
           TAG: ${{ steps.release.outputs.tag }}
+          HIGHLIGHTS: ${{ steps.release.outputs.highlights }}
         run: |
           LAST=$(git tag --list 'v*' --sort=-v:refname | grep -vx "$TAG" | head -n 1 || true)
           if [[ -n "$TAG" ]]; then
@@ -128,8 +161,12 @@ jobs:
           elif [[ -z "$LAST" ]]; then
             NEXT="v1.0.0"
           else
+            BUMP="${{ inputs.bump }}"
+            if [[ -z "$BUMP" ]]; then
+              if [[ -n "$HIGHLIGHTS" ]]; then BUMP="minor"; else BUMP="patch"; fi
+            fi
             IFS=. read -r MAJOR MINOR PATCH <<< "${LAST#v}"
-            case "${{ inputs.bump }}" in
+            case "$BUMP" in
               major) NEXT="v$((MAJOR + 1)).0.0" ;;
               minor) NEXT="v$MAJOR.$((MINOR + 1)).0" ;;
               patch) NEXT="v$MAJOR.$MINOR.$((PATCH + 1))" ;;
@@ -142,6 +179,7 @@ jobs:
       # Тело: Highlights сверху, ниже — список смерженных PR, который GitHub
       # собирает сам (категории и исключения — в .github/release.yml).
       - name: Create release
+        if: steps.release.outputs.skip != 'true'
         env:
           NEXT: ${{ steps.version.outputs.next }}
           LAST: ${{ steps.version.outputs.last }}
