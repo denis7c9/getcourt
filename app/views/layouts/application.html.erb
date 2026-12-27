@@ -196,13 +196,6 @@
           <% end %>
         </div>
       </nav>
-      <% if winter_season? && !hotwire_native_app? %>
-        <div class="winter-header-snow" aria-hidden="true">
-          <svg viewBox="0 0 1440 12" preserveAspectRatio="none">
-            <path class="winter-header-snow-fill" d="M0,0 L1440,0 L1440,3 C1390,9 1330,1 1270,5 C1200,10 1130,2 1060,6 C980,11 910,1 830,5 C760,9 690,2 620,6 C540,11 470,2 390,5 C310,9 240,1 160,6 C90,10 40,3 0,6 Z" />
-          </svg>
-        </div>
-      <% end %>
     </header>
 
     <%= render "shared/locale_suggestion" %>
