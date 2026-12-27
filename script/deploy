@@ -47,6 +47,11 @@ PIN_FILE="${DEPLOY_PIN_FILE:-$APP_DIR/log/deploy.pin}"
 # a re-cut tag) would never be announced, and a transient failure would never
 # be retried — the "nothing to deploy" exit comes before the announcement.
 ANNOUNCED_FILE="${DEPLOY_ANNOUNCED_FILE:-$APP_DIR/log/deploy.announced}"
+# The commit that last completed a full deploy (migrations, assets, healthcheck).
+# A deploy that dies after git checkout leaves HEAD at the new release while
+# migrations or precompiled assets lag behind — diffing against this marker
+# makes the next cron run finish them instead of skipping.
+DEPLOYED_HEAD_FILE="${DEPLOY_HEAD_FILE:-$APP_DIR/log/deploy.head}"
 RAILS_ENV="${RAILS_ENV:-production}"
 HEALTHCHECK_URL="${HEALTHCHECK_URL:-https://getcourt.co/up}"
 GITHUB_TOKEN="${GITHUB_TOKEN:-}"
@@ -268,8 +273,9 @@ fi
 
 LOCAL_HEAD=$(git rev-parse HEAD)
 REMOTE_HEAD=$(git rev-parse "refs/tags/$TARGET_TAG^{commit}")
+DEPLOYED_HEAD=$(tr -d '[:space:]' < "$DEPLOYED_HEAD_FILE" 2>/dev/null || echo "")
 
-if [[ "$LOCAL_HEAD" == "$REMOTE_HEAD" ]]; then
+if [[ "$LOCAL_HEAD" == "$REMOTE_HEAD" && "$DEPLOYED_HEAD" == "$REMOTE_HEAD" ]]; then
   if release_announced; then
     log "Already running $TARGET_TAG ($LOCAL_HEAD). Nothing to deploy."
   else
@@ -279,8 +285,12 @@ if [[ "$LOCAL_HEAD" == "$REMOTE_HEAD" ]]; then
   exit 0
 fi
 
-log "Update available: $LOCAL_HEAD -> $REMOTE_HEAD ($TARGET_TAG)"
-DEPLOY_OLD_HEAD="$LOCAL_HEAD"
+if [[ "$LOCAL_HEAD" == "$REMOTE_HEAD" ]]; then
+  log "Finishing incomplete deploy for $TARGET_TAG ($REMOTE_HEAD; last completed: ${DEPLOYED_HEAD:-unknown})"
+else
+  log "Update available: $LOCAL_HEAD -> $REMOTE_HEAD ($TARGET_TAG)"
+fi
+DEPLOY_OLD_HEAD="${DEPLOYED_HEAD:-$LOCAL_HEAD}"
 DEPLOY_NEW_HEAD="$REMOTE_HEAD"
 
 # ---- Check GitHub Actions CI ------------------------------------------------
@@ -356,7 +366,7 @@ DEPLOY_STARTED=true
 tg_notify "DEPLOY STARTED
 Repo: $GITHUB_REPO
 Release: $TARGET_TAG
-From: $LOCAL_HEAD
+From: $DEPLOY_OLD_HEAD
 To: $REMOTE_HEAD"
 
 # ---- Check out the release ---------------------------------------------------
@@ -366,21 +376,27 @@ log "Checking out $TARGET_TAG..."
 sudo -u "$APP_USER" git checkout --detach --quiet "$REMOTE_HEAD"
 
 # ---- Detect what changed ----------------------------------------------------
-CHANGED_FILES=$(git diff --name-only "$LOCAL_HEAD" "$REMOTE_HEAD")
-
 NEED_BUNDLE=false
 NEED_MIGRATE=false
 NEED_ASSETS=false
 
-if echo "$CHANGED_FILES" | grep -q "^Gemfile"; then
-  NEED_BUNDLE=true
-fi
+if [[ -n "$DEPLOYED_HEAD" ]] && git cat-file -e "$DEPLOYED_HEAD^{commit}" 2>/dev/null; then
+  CHANGED_FILES=$(git diff --name-only "$DEPLOYED_HEAD" "$REMOTE_HEAD")
 
-if echo "$CHANGED_FILES" | grep -q "^db/migrate/"; then
+  if echo "$CHANGED_FILES" | grep -q "^Gemfile"; then
+    NEED_BUNDLE=true
+  fi
+
+  if echo "$CHANGED_FILES" | grep -q "^db/migrate/"; then
+    NEED_MIGRATE=true
+  fi
+
+  if echo "$CHANGED_FILES" | grep -qE "^(app/assets/|app/views/|app/javascript/|config/tailwind|app/helpers/)"; then
+    NEED_ASSETS=true
+  fi
+else
+  log "Last deployed commit unknown — running migrations and asset precompile to be safe."
   NEED_MIGRATE=true
-fi
-
-if echo "$CHANGED_FILES" | grep -qE "^(app/assets/|app/views/|app/javascript/|config/tailwind|app/helpers/)"; then
   NEED_ASSETS=true
 fi
 
@@ -454,12 +470,17 @@ fi
 log "Health check passed: $HEALTHCHECK_URL returned HTTP $HEALTH_HTTP_CODE"
 
 # ---- Done --------------------------------------------------------------------
+echo "$REMOTE_HEAD" > "$DEPLOYED_HEAD_FILE"
 NEW_HEAD=$(git rev-parse --short HEAD)
 log "Deploy complete! Now running: $TARGET_TAG ($NEW_HEAD)"
 
 # ---- Announce the release ----------------------------------------------------
 # Only after a healthy restart: the post says "is out", and it is out only now.
-announce_release
+if release_announced; then
+  ANNOUNCE="already announced"
+else
+  announce_release
+fi
 log "---"
 
 if [[ "$DEPLOY_STARTED" == true && "$DEPLOY_FAILED" == false ]]; then
