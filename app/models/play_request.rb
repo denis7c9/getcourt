@@ -5,6 +5,7 @@ class PlayRequest < ApplicationRecord
   THREADS_SHARE_PATH = %r{\A/share/}i
   DEFAULT_EXTERNAL_HOSTS = %w[rallymate.ru t.me telegram.me].freeze
   SOURCE_LABELS = {
+    "getcourt" => "GetCourt",
     "threads" => "Threads",
     "rallymate" => "RallyMate",
     "setka360" => "Setka360"
@@ -22,9 +23,10 @@ class PlayRequest < ApplicationRecord
 
   validates :kind, inclusion: { in: KINDS }
   validates :sport, inclusion: { in: SportCatalog::SPORTS }
-  validates :city, :description, :source_url, presence: true
+  validates :city, :description, presence: true
   validates :city, :skill_level, :court_name, length: { maximum: 100 }
   validates :description, length: { maximum: 500 }
+  validate :source_url_must_be_supported
 
   scope :open, -> { where(closed_at: nil).where(arel_table[:published_at].gt(LIFETIME.ago)) }
   scope :expired, -> do
@@ -77,11 +79,21 @@ class PlayRequest < ApplicationRecord
     (DEFAULT_EXTERNAL_HOSTS + env_hosts + url_hosts).map { |host| host.downcase.delete_prefix("www.") }.reject(&:blank?).uniq
   end
 
+  def source_url=(value)
+    @raw_source_url = value
+    super
+  end
+
+  def native_source?
+    source_url.blank?
+  end
+
   def threads_source?
     self.class.source_from(source_url).present?
   end
 
   def source_key
+    return "getcourt" if native_source?
     return "threads" if threads_source?
 
     uri = URI.parse(source_url.to_s)
@@ -153,6 +165,12 @@ class PlayRequest < ApplicationRecord
   end
 
   private
+
+  def source_url_must_be_supported
+    return if @raw_source_url.blank? || source_url.present?
+
+    errors.add(:source_url, :invalid)
+  end
 
   def resolve_city
     self.city_record = nil if city_record && !will_save_change_to_city_id? && city != city_record.canonical_name

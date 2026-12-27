@@ -474,6 +474,62 @@ class PlayRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid='reply-to-author-box']", count: 0
   end
 
+  test "a signed-in user can create a native GetCourt play request without a source_url" do
+    sign_in_as(@publisher)
+
+    get new_play_request_path
+    assert_response :success
+    assert_select "a[role='tab'][href='#{new_game_path}']"
+    assert_select "a[role='tab'][href='#{new_play_request_path}'][aria-selected='true']"
+
+    assert_difference("PlayRequest.count", 1) do
+      post play_requests_path, params: {
+        form: "page",
+        play_request: {
+          kind: "partner",
+          city: "Yekaterinburg",
+          sport: "Tennis",
+          skill_level: "intermediate",
+          description: "Looking for a partner tomorrow evening"
+        }
+      }
+    end
+
+    created = PlayRequest.order(:id).last
+    assert_nil created.source_url
+    assert created.native_source?
+    assert_redirected_to play_request_path(created)
+
+    get root_path
+    assert_response :success
+    assert_select "a[href='#{new_play_request_path}']"
+    assert_select "#play-requests a[href='#{play_request_path(created)}']"
+    assert_includes response.body, "GetCourt Request"
+
+    get play_request_path(created)
+    assert_response :success
+    assert_select "[data-testid='reply-to-author-box']", count: 0
+  end
+
+  test "invalid non-blank source_url is still rejected" do
+    sign_in_as(@publisher)
+
+    assert_no_difference("PlayRequest.count") do
+      post play_requests_path, params: {
+        form: "page",
+        play_request: {
+          kind: "partner",
+          city: "Moscow",
+          sport: "Tennis",
+          description: "Test",
+          source_url: "https://unsupported.example/post/1"
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
   private
 
   def sign_in_as(user)

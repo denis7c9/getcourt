@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_105500) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -407,7 +407,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.string "sport", null: false
     t.string "skill_level"
     t.text "description", null: false
-    t.string "source_url", null: false
+    t.string "source_url"
     t.date "proposed_date"
     t.time "proposed_time"
     t.string "court_name"

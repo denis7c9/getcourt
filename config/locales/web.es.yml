@@ -476,8 +476,15 @@ es:
         many: "%{count} partidos"
         other: "%{count} partidos"
   play_requests:
+    native_label: Solicitud en GetCourt
     threads_label: Búsqueda en Threads
     external_label: "Desde %{source}"
+    new_button: Solicitud
+    new_title: Publicar solicitud
+    new_subtitle: "¿Buscas compañero, entrenador o pista sin reserva aún? Visible durante 24 horas."
+    tab_game: Partido
+    tab_request: Solicitud
+    description_placeholder: "Por ejemplo: busco compañero para mañana por la tarde, nivel 3.5, pista a convenir."
     count:
       one: "%{count} solicitud"
       other: "%{count} solicitudes"

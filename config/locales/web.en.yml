@@ -472,8 +472,15 @@ en:
         many: "%{count} games"
         other: "%{count} games"
   play_requests:
+    native_label: GetCourt Request
     threads_label: Looking from Threads
     external_label: "From %{source}"
+    new_button: Request
+    new_title: Post a Request
+    new_subtitle: Looking for a partner, coach, or court without a fixed booking yet? Visible for 24 hours.
+    tab_game: New Game
+    tab_request: Request
+    description_placeholder: "For example: Looking for a tennis partner tomorrow evening, NTRP 3.5, flexible on court."
     count:
       one: "%{count} request"
       other: "%{count} requests"

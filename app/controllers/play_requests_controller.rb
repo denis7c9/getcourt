@@ -6,22 +6,37 @@ class PlayRequestsController < ApplicationController
     prepare_responses
   end
 
+  def new
+    @play_request = PlayRequest.new(
+      kind: params[:kind].presence_in(PlayRequest::KINDS) || "partner",
+      sport: params[:sport].presence_in(SportCatalog::SPORTS) || "Tennis",
+      city: params[:city].presence || current_user.city_name.presence,
+      city_id: params[:city].present? ? nil : current_user.city_id,
+      skill_level: current_user.skill_level.presence
+    )
+  end
+
   def create
     @play_request = PlayRequest.new(resolved_play_request_params.merge(user: current_user))
     for_game = params[:intent] == "game"
+    form_template = params[:form] == "page" ? :new : :draft
 
     if for_game && !@play_request.convertible?
       @play_request.errors.add(:base, t("play_requests.game_for_partners"))
-      return render :draft, status: :unprocessable_entity
+      return render form_template, status: :unprocessable_entity
     end
 
     @play_request.published_at = Time.current unless for_game
-    PlayRequest.expired.where(user: current_user, source_url: @play_request.source_url).delete_all
-    return render :draft, status: :unprocessable_entity unless @play_request.save
+    if @play_request.source_url.present?
+      PlayRequest.expired.where(user: current_user, source_url: @play_request.source_url).delete_all
+    end
+    return render form_template, status: :unprocessable_entity unless @play_request.save
 
     notify_new_city_if_needed(@play_request)
     redirect_to_request_or_game(for_game)
   rescue ActiveRecord::RecordNotUnique
+    raise if @play_request.source_url.blank?
+
     @play_request = PlayRequest.find_by!(user: current_user, source_url: @play_request.source_url)
     unless for_game
       @play_request.with_lock do

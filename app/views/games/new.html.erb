@@ -1,5 +1,8 @@
 <% content_for :meta_robots, "noindex, follow" %>
 <div class="max-w-7xl mx-auto px-4 py-6">
+  <% unless @play_request %>
+    <%= render "shared/create_mode_tabs", active: :game %>
+  <% end %>
   <div class="flex items-center justify-between mb-6">
     <div>
       <h1 class="text-2xl font-semibold"><%= t("games.new.title") %></h1>

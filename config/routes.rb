@@ -117,7 +117,7 @@ Rails.application.routes.draw do
       constraints: { country_slug: /[a-z][a-z0-9-]*/, city_slug: /[a-z0-9-]+/ }
   resources :events, only: [ :show ], constraints: { id: /[a-z0-9-]+/ }
   root "games#index"
-  resources :play_requests, only: %i[create show] do
+  resources :play_requests, only: %i[new create show] do
     member do
       post :respond
       patch :close

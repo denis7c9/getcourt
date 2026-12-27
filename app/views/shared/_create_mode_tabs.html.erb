@@ -1,0 +1,11 @@
+<% active_tab = local_assigns.fetch(:active, :game) %>
+<div class="inline-flex rounded-full border border-gray-200 bg-gray-100/80 p-1 mb-5 dark:border-white/10 dark:bg-slate-800/80" role="tablist" aria-label="<%= t("games.new.title") %>">
+  <%= link_to t("play_requests.tab_game"), new_game_path,
+        role: "tab",
+        aria: { selected: active_tab == :game },
+        class: "rounded-full px-4 py-1.5 text-sm font-medium transition #{active_tab == :game ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white'}" %>
+  <%= link_to t("play_requests.tab_request"), new_play_request_path,
+        role: "tab",
+        aria: { selected: active_tab == :play_request },
+        class: "rounded-full px-4 py-1.5 text-sm font-medium transition #{active_tab == :play_request ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white'}" %>
+</div>

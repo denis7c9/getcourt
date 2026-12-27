@@ -480,8 +480,15 @@ ru:
         many: "%{count} игр"
         other: "%{count} игры"
   play_requests:
+    native_label: Заявка на GetCourt
     threads_label: Поиск в Threads
     external_label: "Заявка с %{source}"
+    new_button: Заявка
+    new_title: Новая заявка
+    new_subtitle: Ищете партнёра, тренера или корт без брони? Заявка видна 24 часа, а отклики приходят прямо вам.
+    tab_game: Игра
+    tab_request: Заявка
+    description_placeholder: "Например: ищу партнёра на завтра вечером, уровень 3.5, корт выберем вместе."
     count:
       one: "%{count} заявка"
       few: "%{count} заявки"
