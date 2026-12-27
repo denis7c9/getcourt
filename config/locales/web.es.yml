@@ -712,6 +712,8 @@ es:
         few: "%{count} entrenadores"
         many: "%{count} entrenadores"
         other: "%{count} entrenadores"
+      telegram_label: Telegram
+      email_label: Email
       sports_label: Deportes
       city_label: Ciudad
       empty_location: Todavía no hay entrenadores en esta ubicación.

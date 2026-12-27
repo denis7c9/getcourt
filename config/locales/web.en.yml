@@ -709,6 +709,8 @@ en:
         few: "%{count} coaches"
         many: "%{count} coaches"
         other: "%{count} coaches"
+      telegram_label: Telegram
+      email_label: Email
       sports_label: Sports
       city_label: City
       empty_location: No coaches in this location yet.

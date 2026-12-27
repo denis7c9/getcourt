@@ -23,7 +23,7 @@ class CoachesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Regular Player", @response.body
   end
 
-  test "shows telegram link when telegram_username present" do
+  test "shows telegram link with label when telegram_username present" do
     User.create!(
       email: "tgcoach@example.com",
       name: "TG Coach",
@@ -33,10 +33,12 @@ class CoachesControllerTest < ActionDispatch::IntegrationTest
 
     get coaches_url
 
-    assert_select "a[href='https://t.me/mycoach']", "mycoach"
+    assert_select "p", text: /Telegram:\s*@mycoach/
+    assert_select "a[href='https://t.me/mycoach']", "@mycoach"
+    assert_select "a[href='mailto:tgcoach@example.com']", count: 0
   end
 
-  test "does not show telegram link when telegram_username absent" do
+  test "shows email link when telegram_username absent" do
     User.create!(
       email: "notgcoach@example.com",
       name: "No TG Coach",
@@ -47,7 +49,24 @@ class CoachesControllerTest < ActionDispatch::IntegrationTest
     get coaches_url
 
     assert_select "h2", text: /No TG Coach/
-    assert_select "h2 a[href^='https://t.me/']", count: 0
+    assert_select "a[href^='https://t.me/']", count: 0
+    assert_select "p", text: /Email:\s*notgcoach@example\.com/
+    assert_select "a[href='mailto:notgcoach@example.com']", "notgcoach@example.com"
+  end
+
+  test "does not expose telegram_generated_email when telegram_username absent" do
+    User.create!(
+      email: "tg-fake123@telegram.getcourt",
+      name: "Generated Email Coach",
+      coach: true,
+      telegram_username: nil,
+      telegram_generated_email: true
+    )
+
+    get coaches_url
+
+    assert_select "h2", text: /Generated Email Coach/
+    assert_select "a[href^='mailto:']", count: 0
   end
 
   test "shows favorite courts when coach selected them" do

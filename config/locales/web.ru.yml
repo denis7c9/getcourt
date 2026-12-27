@@ -717,6 +717,8 @@ ru:
         few: "%{count} тренера"
         many: "%{count} тренеров"
         other: "%{count} тренера"
+      telegram_label: Telegram
+      email_label: Email
       sports_label: Виды спорта
       city_label: Город
       empty_location: В этой локации пока нет тренеров.
