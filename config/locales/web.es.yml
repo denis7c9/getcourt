@@ -671,7 +671,8 @@ es:
       skill_levels: Niveles de juego
       skill_levels_hint: Indica tu nivel para cada deporte.
       coach: Soy entrenador
-      coach_hint: Tu perfil aparecerá en la sección «Entrenadores» y los alumnos podrán encontrarte a través de Google y Yandex.
+      coach_hint_html: Tu perfil aparecerá en la sección «%{link}» y los alumnos podrán encontrarte a través de Google y Yandex.
+      coach_hint_link: Entrenadores
       coach_features_title: Funciones para entrenadores
       coach_features:
         - Recibe invitaciones a partidos y entrenamientos.

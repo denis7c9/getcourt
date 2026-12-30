@@ -280,7 +280,11 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "label input[type=checkbox][name='user[coach]']"
       assert_select "label details", 0
-      assert_select "p", I18n.t("users.profile.coach_hint", locale: locale)
+      link_text = I18n.t("users.profile.coach_hint_link", locale: locale)
+      expected_hint = ActionView::Base.full_sanitizer.sanitize(I18n.t("users.profile.coach_hint_html", locale: locale, link: link_text))
+      assert_select "p", expected_hint do
+        assert_select "a[href='#{coaches_path}']", link_text
+      end
       assert_select "details:not([open])" do
         assert_select "summary", I18n.t("users.profile.coach_features_title", locale: locale)
         features = I18n.t("users.profile.coach_features", locale: locale)
