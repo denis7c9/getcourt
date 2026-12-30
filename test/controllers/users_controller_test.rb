@@ -228,6 +228,71 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     User.find_by(email: user_email)&.destroy if defined?(user_email)
   end
 
+  test "notifications page shows post-game stats reminder checkbox checked by default in every locale" do
+    emails = []
+
+    %w[en ru es].each do |locale|
+      host! "#{locale}.example.com"
+      emails << "notifications_stats_#{locale}_#{SecureRandom.hex(4)}@example.com"
+      post session_path, params: { email: emails.last }
+      get notifications_account_path
+
+      assert_response :success
+      assert_select "#post-game-stats-reminders" do
+        assert_select "input[type=checkbox][name='user[notify_post_game_stats]'][checked]"
+        assert_select "h2", I18n.t("users.notifications.post_game_stats_title", locale: locale)
+        assert_select "span", I18n.t("users.notifications.post_game_stats_enabled", locale: locale)
+      end
+    end
+  ensure
+    User.where(email: emails).destroy_all
+  end
+
+  test "post-game stats reminder checkbox is saved from the notifications section" do
+    user_email = "notifications_stats_save_#{SecureRandom.hex(4)}@example.com"
+    post session_url, params: { email: user_email }
+    user = User.find_by!(email: user_email)
+    assert user.notify_post_game_stats?
+
+    patch account_url, params: {
+      section: "notifications",
+      user: { notify_post_game_stats: "0", notify_nearby: "1", notification_channel: "email" }
+    }
+
+    assert_redirected_to notifications_account_path
+    assert_not user.reload.notify_post_game_stats?
+
+    patch account_url, params: { section: "notifications", user: { notify_post_game_stats: "1" } }
+    assert user.reload.notify_post_game_stats?
+  ensure
+    User.find_by(email: user_email)&.destroy if defined?(user_email)
+  end
+
+  test "profile page shows coach hint and collapsed coach features outside the checkbox label" do
+    emails = []
+
+    %w[en ru es].each do |locale|
+      host! "#{locale}.example.com"
+      emails << "profile_coach_hint_#{locale}_#{SecureRandom.hex(4)}@example.com"
+      post session_path, params: { email: emails.last }
+      get profile_account_path
+
+      assert_response :success
+      assert_select "label input[type=checkbox][name='user[coach]']"
+      assert_select "label details", 0
+      assert_select "p", I18n.t("users.profile.coach_hint", locale: locale)
+      assert_select "details:not([open])" do
+        assert_select "summary", I18n.t("users.profile.coach_features_title", locale: locale)
+        features = I18n.t("users.profile.coach_features", locale: locale)
+        assert_equal 4, features.size
+        assert_select "ul li", count: 4
+        features.each { |feature| assert_select "ul li", feature }
+      end
+    end
+  ensure
+    User.where(email: emails).destroy_all
+  end
+
   test "security update redirects back to security" do
     user_email = "security_redirect_#{SecureRandom.hex(4)}@example.com"
     post session_url, params: { email: user_email }

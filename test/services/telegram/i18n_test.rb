@@ -18,7 +18,7 @@ class Telegram::I18nTest < ActiveSupport::TestCase
     reminder_head_training program_label coach_with_name coach_with_names
     training_invitation_title
     participants_label prebooking_request dates_label approve_all reject_all prebooking_request_approved_user
-    prebooking_request_rejected_user post_game_stats_reminder fill_stats game_did_not_happen telegram_connected registration_invalid
+    prebooking_request_rejected_user post_game_stats_reminder post_game_stats_unsubscribe fill_stats game_did_not_happen telegram_connected registration_invalid
     delete_game_no_permission user_fallback unknown_court game_invitation_from sport_any
     skill_any skill_beginner skill_intermediate skill_advanced skill_pro urgent_search_notification
     admin_partnership admin_court_pending admin_court_suggestion comment_label

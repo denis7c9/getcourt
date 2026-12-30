@@ -56,6 +56,7 @@ module Users
       attributes[:preferred_sports] = (target.preferred_sports.to_a + source.preferred_sports.to_a).uniq
       attributes[:skill_levels] = source.skill_levels.to_h.merge(target.skill_levels.to_h)
       attributes[:notify_nearby] = target.notify_nearby? || source.notify_nearby?
+      attributes[:notify_post_game_stats] = target.notify_post_game_stats? && source.notify_post_game_stats?
       attributes[:coach] = target.coach? || source.coach?
       target.update!(attributes)
     end

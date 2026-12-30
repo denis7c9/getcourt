@@ -133,6 +133,7 @@ class User < ApplicationRecord
   has_many :training_plan_proposals, dependent: :destroy
   # Токены к MCP-серверу уходят вместе с аккаунтом: доступ выдан человеку.
   has_many :api_tokens, dependent: :destroy
+  has_many :post_game_stats_reminder_deliveries, dependent: :delete_all
   has_many :training_plan_votes, dependent: :destroy
   has_many :participations
   has_many :favorite_court_links, class_name: "FavoriteCourt", dependent: :destroy

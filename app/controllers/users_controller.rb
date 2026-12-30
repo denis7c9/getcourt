@@ -205,6 +205,7 @@ class UsersController < ApplicationController
       :city_name,
       :court_preferences_note,
       :notify_nearby,
+      :notify_post_game_stats,
       :notification_channel,
       favorite_court_ids: [],
       preferred_sports: [],

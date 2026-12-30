@@ -30,6 +30,14 @@
       <span class="text-sm text-gray-700 dark:text-slate-300"><%= t("users.profile.coach") %></span>
     </label>
     <p class="text-xs text-gray-500 dark:text-slate-400 mt-1"><%= t("users.profile.coach_hint") %></p>
+    <details class="mt-2 text-xs text-gray-500 dark:text-slate-400">
+      <summary class="cursor-pointer font-medium text-gray-600 hover:text-gray-800 dark:text-slate-300 dark:hover:text-slate-100"><%= t("users.profile.coach_features_title") %></summary>
+      <ul class="mt-1.5 list-disc space-y-1 pl-5 leading-relaxed">
+        <% Array(t("users.profile.coach_features")).each do |feature| %>
+          <li><%= feature %></li>
+        <% end %>
+      </ul>
+    </details>
   </div>
 
   <%# Город сохраняется только выбором из подсказок: hidden-поле несёт id из

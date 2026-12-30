@@ -32,6 +32,7 @@ class Game < ApplicationRecord
   # Событие с главной переживает удаление игры — просто теряет ссылку на неё.
   has_many :featured_matches, dependent: :nullify
   has_many :player_statistic_entries, dependent: :nullify
+  has_many :post_game_stats_reminder_deliveries, dependent: :delete_all
   has_many :game_media, class_name: "GameMedium", dependent: :destroy
   has_many :scoreboards, class_name: "GameScoreboard", dependent: :destroy
   # План тренировки — блоки из библиотеки тренера в выбранном порядке.
@@ -350,39 +351,50 @@ class Game < ApplicationRecord
     end
   end
 
-  # Schedule reminder for (game_datetime + 4.hours). Cancels previous scheduled if present.
+  # Через столько после конца занятия просим внести статистику (до тихих часов
+  # получателя — их учитывает сама джоба).
+  POST_GAME_STATS_REMINDER_DELAY = 1.hour
+  MAX_REMINDER_SEARCH_DAYS = 520
+
+  # Schedule reminder for (occurrence end + 1.hour). Cancels previous scheduled if present.
   def schedule_post_game_stats_reminder
-    t = scheduled_post_game_stats_reminder_time
+    day, t = next_post_game_stats_reminder
     return unless t && t > Time.current
 
     cancel_post_game_stats_reminder if post_game_stats_reminder_job_id.present?
 
-    enqueued = PostGameStatsReminderJob.set(wait_until: t).perform_later(id)
+    enqueued = PostGameStatsReminderJob.set(wait_until: t).perform_later(id, day)
     jid = enqueued.respond_to?(:provider_job_id) ? enqueued.provider_job_id : (enqueued.respond_to?(:job_id) ? enqueued.job_id : nil)
     update_column(:post_game_stats_reminder_job_id, jid) if jid
   end
 
   def scheduled_post_game_stats_reminder_time
-    d = next_date || date
-    return nil unless d.present?
+    next_post_game_stats_reminder&.last
+  end
 
-    Time.use_zone(creator_time_zone) do
-      hh = 0
-      mm = 0
+  def post_game_stats_reminder_at(day)
+    ends_at = occurrence_ends_at(day)
+    ends_at && ends_at + POST_GAME_STATS_REMINDER_DELAY
+  end
 
-      t = time
-      if t.respond_to?(:strftime)
-        hh = t.strftime("%H").to_i
-        mm = t.strftime("%M").to_i
-      elsif t.present?
-        parts = t.to_s.strip.split(":")
-        hh = parts[0].to_i
-        mm = parts[1].to_i
-      end
+  # Ближайшее занятие, чьё напоминание ещё впереди: [дата занятия, момент].
+  # Ищем по времени самого напоминания, а не по календарному дню: у занятия в
+  # 22:00 оно приходится на следующие сутки, и сегодняшний день к этому моменту
+  # ещё не отыгран. Отсчёт ведём от вчерашнего дня в поясе игры — прошедшие
+  # занятия отсеет то же сравнение.
+  def next_post_game_stats_reminder(now = Time.current)
+    day = occurrence_on_or_after(now.in_time_zone(creator_time_zone).to_date - 1)
 
-      start_at = Time.zone.local(d.year, d.month, d.day, hh, mm, 0)
-      start_at + 4.hours
+    MAX_REMINDER_SEARCH_DAYS.times do
+      return nil if day.blank?
+
+      at = post_game_stats_reminder_at(day)
+      return [ day, at ] if at && at > now && !cancelled_on?(day)
+
+      day = occurrence_after(day)
     end
+
+    nil
   rescue
     nil
   end

@@ -36,7 +36,7 @@ class NotificationDelivery
   end
 
   class TelegramAdapter
-    def self.deliver(user, notification)
+    def self.deliver(user, notification, sync: false)
       locale = Telegram::I18n.locale_for(user)
       text = notification.body(locale, "telegram")
       buttons = notification.actions(locale, "telegram").each_with_index.filter_map do |action, index|
@@ -57,7 +57,7 @@ class NotificationDelivery
   end
 
   class EmailAdapter
-    def self.deliver(user, notification)
+    def self.deliver(user, notification, sync: false)
       return false if user.telegram_generated_email?
       # Без адреса письмо всё равно упадёт уже в джобе («SMTP To address may not
       # be blank»), а вызывающий к тому моменту отрапортует об успехе. Пустой
@@ -68,12 +68,13 @@ class NotificationDelivery
       actions = notification.actions(locale, "email").filter_map do |action|
         { label: action[:label], url: action[:url] } if action[:url].present?
       end
-      UserMailer.notification(
+      mail = UserMailer.notification(
         user,
         subject: notification.subject(locale, "email"),
         body: notification.body(locale, "email"),
         actions: actions
-      ).deliver_later
+      )
+      sync ? mail.deliver_now : mail.deliver_later
     end
   end
 
@@ -82,11 +83,11 @@ class NotificationDelivery
     "telegram" => TelegramAdapter
   }.freeze
 
-  def self.deliver(user:, notification:)
+  def self.deliver(user:, notification:, sync: false)
     channel = user.notification_channel.to_s
     channel = "email" if channel == "telegram" && user.telegram_chat_id.blank?
     adapter = ADAPTERS[channel]
-    adapter&.deliver(user, notification)
+    adapter&.deliver(user, notification, sync: sync)
   end
 
   def self.email_locale(user)

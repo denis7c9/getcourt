@@ -193,6 +193,7 @@ ru:
       Если игра не состоялась, нажмите «Игра не состоялась».
     fill_stats: Заполнить статистику
     game_did_not_happen: Игра не состоялась
+    post_game_stats_unsubscribe: 'Отключить такие напоминания (галочка в настройках уведомлений):'
     telegram_connected: Telegram подключён к вашему аккаунту GetCourt.
     registration_invalid: Код регистрации недействителен или истёк. Создайте новый
       код в настройках аккаунта.
@@ -851,6 +852,7 @@ en:
       If it did not take place, press "Game did not happen".
     fill_stats: Fill stats
     game_did_not_happen: Game did not happen
+    post_game_stats_unsubscribe: 'Turn these reminders off (checkbox in notification settings):'
     telegram_connected: Telegram connected to your GetCourt account.
     registration_invalid: Registration code is invalid or expired. Please regenerate
       it in your account settings.
@@ -1469,6 +1471,7 @@ es:
       Si no se disputó, pulsa «El partido no se disputó».
     fill_stats: Completar estadísticas
     game_did_not_happen: El partido no se disputó
+    post_game_stats_unsubscribe: 'Desactivar estos recordatorios (casilla en los ajustes de notificaciones):'
     telegram_connected: Telegram se ha conectado a tu cuenta de GetCourt.
     registration_invalid: El código de registro no es válido o ha caducado. Genera
       uno nuevo en los ajustes de tu cuenta.

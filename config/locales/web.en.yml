@@ -667,8 +667,13 @@ en:
       skill_levels: Skill levels
       skill_levels_hint: Set your skill level for each sport.
       coach: I am a coach
-      coach_hint: Tick if you coach — this helps others find and hire coaches in the
-        future.
+      coach_hint: Your profile will appear in the "Coaches" section, and students will be able to find you through Google and Yandex.
+      coach_features_title: Coach features
+      coach_features:
+        - Receive invitations to games and trainings.
+        - Build training programs.
+        - Keep session statistics.
+        - Track your students' progress.
       city: City
       city_placeholder: e.g. Moscow
       city_hint: Start typing and pick a city from the list, then click Save Changes

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_153000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_180000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -472,6 +472,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_153000) do
     t.index ["user_id"], name: "index_player_statistics_on_user_id"
   end
 
+  create_table "post_game_stats_reminder_deliveries", force: :cascade do |t|
+    t.integer "game_id", null: false
+    t.integer "user_id", null: false
+    t.date "occurrence_date", null: false
+    t.datetime "sent_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id", "user_id", "occurrence_date"], name: "index_post_game_stats_reminders_unique", unique: true
+    t.index ["game_id"], name: "index_post_game_stats_reminder_deliveries_on_game_id"
+    t.index ["user_id"], name: "index_post_game_stats_reminder_deliveries_on_user_id"
+  end
+
   create_table "prebooking_cancellations", force: :cascade do |t|
     t.integer "game_id", null: false
     t.date "date", null: false
@@ -685,6 +697,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_153000) do
     t.datetime "onboarding_dismissed_at"
     t.datetime "email_verified_at"
     t.integer "city_id"
+    t.boolean "notify_post_game_stats", default: true, null: false
     t.index ["city_id"], name: "index_users_on_city_id"
     t.index ["email"], name: "index_users_on_email", unique: true, where: "email IS NOT NULL"
     t.index ["login_code"], name: "index_users_on_login_code"
@@ -744,6 +757,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_153000) do
   add_foreign_key "player_statistic_entries", "users"
   add_foreign_key "player_statistic_entries", "users", column: "actor_id"
   add_foreign_key "player_statistics", "users"
+  add_foreign_key "post_game_stats_reminder_deliveries", "games"
+  add_foreign_key "post_game_stats_reminder_deliveries", "users"
   add_foreign_key "prebooking_cancellations", "games"
   add_foreign_key "prebooking_cancellations", "users"
   add_foreign_key "prebookings", "games"
