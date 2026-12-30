@@ -38,7 +38,6 @@ Project entry points:
 ## Scope Rules
 - Do **not** scan the whole repository.
 - Work only with files explicitly mentioned by the user.
-- If a change spans multiple files, confirm the list first.
 
 ## Output Rules
 - Provide minimal patch only.
@@ -116,7 +115,6 @@ Production uses Solid Queue (DB-backed):
 ## Working Agreements (token-saving defaults)
 - Assume “smallest diff” unless explicitly told to refactor.
 - Don’t broaden scope: no drive-by cleanups.
-- Before making multi-file changes, confirm the exact file list.
 - Prefer targeted commands and targeted tests; avoid full-suite runs unless requested.
 
 ## Default Summary
