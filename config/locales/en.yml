@@ -365,6 +365,7 @@ en:
         one: "1 spot left — %{taken}/%{required}"
         other: "%{count} spots left — %{taken}/%{required}"
       weekly: "Weekly"
+      monthly: "Monthly"
     meta:
       title:
         location_sport: "%{sport} games in %{location} — GetCourt"

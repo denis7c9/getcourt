@@ -2,19 +2,27 @@ import { Controller } from "@hotwired/stimulus"
 
 // Календарь игры: вместо нативного поля даты показывает месяц, в котором
 // отмечают все занятия сразу — хоть «пн и чт на этой неделе, пн и ср на
-// следующей». Отмеченные даты и есть расписание; галки повтора только
-// продолжают его за последней отметкой — каждую неделю по тем же дням недели
-// или каждый месяц по тем же числам.
+// следующей». Переключатель режима над календарём продолжает расписание за
+// последней отметкой: еженедельно по дням недели или ежемесячно по порядковому
+// дню недели (а у legacy-серий — по числам месяца до явной смены режима).
 export default class extends Controller {
-  static targets = ["input", "dateField", "calendar", "title", "grid", "mode"]
+  static targets = ["input", "dateField", "calendar", "title", "grid", "mode", "forecast", "warning", "repeatOption", "monthlyModeInput"]
   static values = {
     selected: Array,
     weekdays: Array,
     months: Array,
+    shortMonths: Array,
+    ordinals: Array,
+    weekdayOrdinalSuffixes: Array,
+    monthlyMode: String,
+    legacyBoth: Boolean,
     modeDates: String,
     modeWeekly: String,
     modeMonthly: String,
+    modeMonthlyWeekday: String,
     modeFinite: String,
+    modeNext: String,
+    modeFifthWarning: String,
     min: String,
     max: String
   }
@@ -22,19 +30,14 @@ export default class extends Controller {
   connect() {
     this.selected = new Set(this.selectedValue.filter(Boolean))
     this.month = this.startOfMonth(this.earliest() || this.today())
-    this.repeatInputs = [ document.getElementById("game_recurring"), document.getElementById("game_recurring_monthly") ].filter(Boolean)
-    this.repeatListener = (event) => this.repeatChanged(event)
-    this.repeatInputs.forEach((input) => input.addEventListener("change", this.repeatListener))
+    this.activeMonthlyMode = this.monthlyModeValue || "weekday"
+    this.legacyBoth = Boolean(this.legacyBothValue)
 
     // Нативное поле остаётся в форме и продолжает возить дату на сервер, но с
     // включённым JS его место занимает календарь.
     this.dateFieldTarget.classList.add("hidden")
     this.calendarTarget.classList.remove("hidden")
     this.render()
-  }
-
-  disconnect() {
-    this.repeatInputs.forEach((input) => input.removeEventListener("change", this.repeatListener))
   }
 
   previousMonth() {
@@ -61,22 +64,34 @@ export default class extends Controller {
     this.render()
   }
 
-  // Еженедельно и ежемесячно — это два разных продолжения одного расписания,
-  // вместе они читались бы как загадка.
   repeatChanged(event) {
-    if (event.target.checked) {
-      this.repeatInputs.filter((input) => input !== event.target).forEach((input) => { input.checked = false })
+    const wasLegacyBoth = this.legacyBoth
+    this.legacyBoth = false
+    if (wasLegacyBoth || event.target.value !== "monthly") {
+      // После явного ухода с legacy-режима (включая legacy_both -> monthly)
+      // выбор «Ежемесячно» работает уже по новому правилу (N-й день недели).
+      this.activeMonthlyMode = "weekday"
+      if (this.hasMonthlyModeInputTarget) this.monthlyModeInputTarget.value = "weekday"
     }
-
     this.render()
   }
 
+  get repeatMode() {
+    if (this.legacyBoth) return "legacy_both"
+    const checked = this.repeatOptionTargets.find((input) => input.checked)
+    return checked ? checked.value : "none"
+  }
+
   get weekly() {
-    return Boolean(document.getElementById("game_recurring")?.checked)
+    return this.repeatMode === "weekly" || this.repeatMode === "legacy_both"
   }
 
   get monthly() {
-    return Boolean(document.getElementById("game_recurring_monthly")?.checked)
+    return this.repeatMode === "monthly" || this.repeatMode === "legacy_both"
+  }
+
+  get monthlyByWeekday() {
+    return this.activeMonthlyMode !== "day_of_month"
   }
 
   render() {
@@ -91,19 +106,48 @@ export default class extends Controller {
   }
 
   // Строка под сеткой пересказывает расписание словами: сколько занятий
-  // отмечено и что будет после последнего.
+  // отмечено, правило повтора и три ближайшие даты после последней отметки.
   renderMode(dates) {
     const parts = [ this.modeDatesValue.replace("%{count}", dates.length) ]
 
     if (this.weekly) {
       parts.push(this.modeWeeklyValue.replace("%{days}", this.weekdayNames(dates)))
-    } else if (this.monthly) {
-      parts.push(this.modeMonthlyValue.replace("%{days}", this.monthDayNames(dates)))
-    } else {
+    }
+    if (this.monthly) {
+      if (this.monthlyByWeekday) {
+        parts.push(this.modeMonthlyWeekdayValue.replace("%{rules}", this.monthlyWeekdayNames(dates)))
+      } else {
+        parts.push(this.modeMonthlyValue.replace("%{days}", this.monthDayNames(dates)))
+      }
+    }
+    if (!this.weekly && !this.monthly) {
       parts.push(this.modeFiniteValue)
     }
 
     this.modeTarget.textContent = parts.join(" · ")
+
+    if (this.hasForecastTarget) {
+      const upcoming = (this.weekly || this.monthly) ? this.nextForecastDates(dates, 3) : []
+      if (upcoming.length) {
+        const formatted = upcoming.map((d) => this.shortDateLabel(d)).join(", ")
+        this.forecastTarget.textContent = this.modeNextValue.replace("%{dates}", formatted)
+        this.forecastTarget.classList.remove("hidden")
+      } else {
+        this.forecastTarget.textContent = ""
+        this.forecastTarget.classList.add("hidden")
+      }
+    }
+
+    if (this.hasWarningTarget) {
+      const hasFifth = this.monthly && this.monthlyByWeekday && dates.some((d) => this.nthOfMonth(d) === 5)
+      if (hasFifth) {
+        this.warningTarget.textContent = this.modeFifthWarningValue
+        this.warningTarget.classList.remove("hidden")
+      } else {
+        this.warningTarget.textContent = ""
+        this.warningTarget.classList.add("hidden")
+      }
+    }
   }
 
   // Предзапись и всё, что происходит после занятия, живёт у серии: одна дата
@@ -121,6 +165,13 @@ export default class extends Controller {
       // щелчок повтором туда-обратно не должен её терять.
       if (!series && id !== "game_reset_lineup") checkbox.checked = false
     })
+
+    const lockedHint = document.getElementById("game_prebooking_locked_hint")
+    if (lockedHint) lockedHint.classList.toggle("hidden", series)
+  }
+
+  nthOfMonth(date) {
+    return Math.floor((date.getDate() - 1) / 7) + 1
   }
 
   weekdayNames(dates) {
@@ -132,6 +183,52 @@ export default class extends Controller {
 
   monthDayNames(dates) {
     return [ ...new Set(dates.map((date) => date.getDate())) ].sort((left, right) => left - right).join(", ")
+  }
+
+  monthlyWeekdayRules(dates) {
+    const seen = new Set()
+    const rules = []
+    for (const date of dates) {
+      const nth = this.nthOfMonth(date)
+      const wday = date.getDay()
+      const key = `${nth}-${wday}`
+      if (!seen.has(key)) {
+        seen.add(key)
+        rules.push({ nth, wday })
+      }
+    }
+    return rules.sort((a, b) => a.nth - b.nth || ((a.wday + 6) % 7) - ((b.wday + 6) % 7))
+  }
+
+  monthlyWeekdayNames(dates) {
+    const ordinals = this.ordinalsValue.length === 5 ? this.ordinalsValue : ["1st", "2nd", "3rd", "4th", "5th"]
+    const suffixes = Array.isArray(this.weekdayOrdinalSuffixesValue) ? this.weekdayOrdinalSuffixesValue : []
+    return this.monthlyWeekdayRules(dates)
+      .map(({ nth, wday }) => {
+        const ordinal = suffixes.length === 7 ? `${nth}${suffixes[wday]}` : ordinals[nth - 1]
+        return `${ordinal} ${this.weekdaysValue[wday]}`
+      })
+      .join(", ")
+  }
+
+  nextForecastDates(dates, count) {
+    const last = dates[dates.length - 1]
+    if (!last) return []
+
+    const result = []
+    const cursor = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1)
+    for (let step = 0; step < 400 && result.length < count; step++) {
+      if (this.matchesRepeat(cursor, dates)) {
+        result.push(new Date(cursor))
+      }
+      cursor.setDate(cursor.getDate() + 1)
+    }
+    return result
+  }
+
+  shortDateLabel(date) {
+    const month = this.shortMonthsValue[date.getMonth()] || this.monthsValue[date.getMonth()]?.slice(0, 3) || ""
+    return `${date.getDate()} ${month}`
   }
 
   weekdayHeaders() {
@@ -181,9 +278,8 @@ export default class extends Controller {
       return `${base} bg-indigo-600 font-semibold text-white hover:bg-indigo-700`
     }
     if (this.repeats(date)) {
-      // Тень повтора: в этот день игра тоже состоится, но отметки на нём нет —
-      // он приходит из галки, а не из календаря.
-      return `${base} bg-indigo-100 text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-500/30 dark:text-indigo-50`
+      // Контур повтора: будущие вхождения визуально отличаются от ручных отметок.
+      return `${base} bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-300 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:text-indigo-100 dark:ring-indigo-400/60 dark:hover:bg-indigo-500/30`
     }
 
     return `${base} bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-gray-50 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10`
@@ -196,9 +292,19 @@ export default class extends Controller {
     const last = dates[dates.length - 1]
     if (!last || date <= last) return false
 
-    if (this.weekly) return dates.some((selected) => selected.getDay() === date.getDay())
-    if (this.monthly) return dates.some((selected) => selected.getDate() === date.getDate())
+    return this.matchesRepeat(date, dates)
+  }
 
+  matchesRepeat(date, dates) {
+    if (this.weekly && dates.some((selected) => selected.getDay() === date.getDay())) return true
+    if (this.monthly) {
+      if (this.monthlyByWeekday) {
+        const nth = this.nthOfMonth(date)
+        const wday = date.getDay()
+        return dates.some((selected) => this.nthOfMonth(selected) === nth && selected.getDay() === wday)
+      }
+      return dates.some((selected) => selected.getDate() === date.getDate())
+    }
     return false
   }
 

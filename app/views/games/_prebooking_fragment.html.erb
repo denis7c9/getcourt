@@ -1,9 +1,9 @@
 <%# renders inside turbo frame — shows checkbox or informational note %>
 <%= hidden_field_tag "game[prebooking_enabled]", "0", id: nil %>
-<% if game.recurring? %>
+<% if game.series? %>
   <div class="mb-4">
     <label class="inline-flex items-center gap-2">
-      <%= check_box_tag "game[prebooking_enabled]", "1", game.prebooking_enabled?, class: "h-4 w-4 text-indigo-600", id: "game_prebooking_enabled", disabled: !game.recurring? %>
+      <%= check_box_tag "game[prebooking_enabled]", "1", game.prebooking_enabled?, class: "h-4 w-4 text-indigo-600", id: "game_prebooking_enabled", disabled: !game.series? %>
       <span class="text-sm text-gray-700"><%= t("games.form.prebooking") %></span>
     </label>
     <p class="mt-1 text-xs text-gray-500"><%= t("games.form.prebooking_hint") %></p>
@@ -14,8 +14,6 @@
 <% else %>
   <div class="rounded-md border p-3 bg-gray-50 text-sm text-gray-600">
     <%= t("games.form.prebooking_locked") %>
-    <% unless game.recurring? %>
-      <%= t("games.form.prebooking_locked_hint") %>
-    <% end %>
+    <%= t("games.form.prebooking_locked_hint") %>
   </div>
 <% end %>

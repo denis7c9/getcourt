@@ -168,22 +168,138 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert game.series?
   end
 
-  test "the monthly box carries the ticked dates into the next months" do
+  test "the monthly mode carries the ticked dates into next months by Nth weekday" do
     post session_url, params: { email: "games_calendar_monthly_user@example.com" }
     post games_url, params: {
       game: {
         court_id: courts(:one).id,
         dates: "2026-09-07,2026-09-10",
         time: "18:00",
-        recurring: "0",
-        recurring_monthly: "1"
+        repeat_mode: "monthly"
       }
     }
 
     game = Game.order(:id).last
     assert game.recurring_monthly?
+    assert_not game.recurring?
+    assert_equal "weekday", game.monthly_recurrence_mode
     assert_nil game.ends_on
-    assert game.occurrence_date?(Date.new(2026, 10, 10))
+    assert game.occurrence_date?(Date.new(2026, 10, 5)), "1st Monday"
+    assert game.occurrence_date?(Date.new(2026, 10, 8)), "2nd Thursday"
+    assert_not game.occurrence_date?(Date.new(2026, 10, 10))
+  end
+
+  test "editing a monthly series with prebooking keeps prebooking and legacy day_of_month rule" do
+    user = User.create!(email: "monthly_prebooking_edit@example.com", name: "Organizer")
+    game = Game.create!(
+      court: courts(:one), user: user, time: "18:00", kind: "game",
+      date: Date.new(2026, 9, 7), occurrence_dates: %w[2026-09-07],
+      recurring_monthly: true, monthly_recurrence_mode: "day_of_month",
+      players_count: 4, prebooking_enabled: true
+    )
+    post session_url, params: { email: user.email }
+
+    get prebooking_fragment_games_url(game_id: game.id, repeat_mode: "monthly")
+    assert_response :success
+    assert_select "input[type='checkbox'][name='game[prebooking_enabled]'][checked]"
+
+    patch game_url(game), params: {
+      game: {
+        court_id: courts(:one).id,
+        dates: "2026-09-07",
+        time: "18:00",
+        repeat_mode: "monthly",
+        players_count: 4,
+        prebooking_enabled: "1",
+        comment: "Updated description"
+      }
+    }
+
+    assert_redirected_to game_url(game)
+    game.reload
+    assert_equal "Updated description", game.comment
+    assert game.prebooking_enabled?
+    assert_equal "day_of_month", game.monthly_recurrence_mode
+  ensure
+    game&.destroy
+    user&.destroy
+  end
+
+  test "editing a legacy_both series preserves both flags until mode changes, then adopts weekday monthly" do
+    user = User.create!(email: "legacy_both_edit@example.com", name: "Organizer")
+    game = Game.create!(
+      court: courts(:one), user: user, time: "18:00", kind: "game",
+      date: Date.new(2026, 9, 7), occurrence_dates: %w[2026-09-07],
+      recurring: true, recurring_monthly: true, monthly_recurrence_mode: "day_of_month"
+    )
+    post session_url, params: { email: user.email }
+
+    # Description-only edit without touching the switcher preserves legacy_both + day_of_month
+    patch game_url(game), params: {
+      game: {
+        court_id: courts(:one).id,
+        dates: "2026-09-07",
+        time: "18:00",
+        repeat_mode: "legacy_both",
+        monthly_recurrence_mode: "day_of_month",
+        comment: "Kept both"
+      }
+    }
+    assert_redirected_to game_url(game)
+    game.reload
+    assert game.recurring?
+    assert game.recurring_monthly?
+    assert_equal "day_of_month", game.monthly_recurrence_mode
+
+    # Explicitly switching legacy_both -> monthly adopts weekday rule even if hidden day_of_month is submitted
+    patch game_url(game), params: {
+      game: {
+        court_id: courts(:one).id,
+        dates: "2026-09-07",
+        time: "18:00",
+        repeat_mode: "monthly",
+        monthly_recurrence_mode: "day_of_month"
+      }
+    }
+    assert_redirected_to game_url(game)
+    game.reload
+    assert_not game.recurring?
+    assert game.recurring_monthly?
+    assert_equal "weekday", game.monthly_recurrence_mode
+    assert game.occurrence_date?(Date.new(2026, 10, 5))
+    assert_not game.occurrence_date?(Date.new(2026, 10, 7))
+  ensure
+    game&.destroy
+    user&.destroy
+  end
+
+  test "index card shows Monthly badge for monthly series and no repeat badge for finite multi-date series" do
+    monthly = Game.create!(
+      court: courts(:one), user: users(:one), time: "18:00", kind: "game",
+      date: Date.current + 1.day, occurrence_dates: [ (Date.current + 1.day).to_s ],
+      recurring_monthly: true, comment: "UNIQUE_MONTHLY_CARD_MARKER"
+    )
+    finite = Game.create!(
+      court: courts(:one), user: users(:one), time: "19:00", kind: "game",
+      date: Date.current + 2.days, occurrence_dates: [ (Date.current + 2.days).to_s, (Date.current + 4.days).to_s ],
+      comment: "UNIQUE_FINITE_CARD_MARKER"
+    )
+
+    get root_url
+    assert_response :success
+
+    doc = Nokogiri::HTML(response.body)
+    monthly_card = doc.css("div.group").find { |node| node.text.include?("UNIQUE_MONTHLY_CARD_MARKER") }
+    finite_card = doc.css("div.group").find { |node| node.text.include?("UNIQUE_FINITE_CARD_MARKER") }
+    assert monthly_card, "expected monthly card on index"
+    assert finite_card, "expected finite multi-date card on index"
+    assert_includes monthly_card.text, I18n.t("games.badges.monthly")
+    assert_not_includes monthly_card.text, I18n.t("games.badges.weekly")
+    assert_not_includes finite_card.text, I18n.t("games.badges.weekly")
+    assert_not_includes finite_card.text, I18n.t("games.badges.monthly")
+  ensure
+    monthly&.destroy
+    finite&.destroy
   end
 
   test "a one-off game saved from the calendar keeps a single date" do

@@ -340,6 +340,7 @@ es:
         one: "Queda 1 plaza — %{taken}/%{required}"
         other: "Quedan %{count} plazas — %{taken}/%{required}"
       weekly: "Semanal"
+      monthly: "Mensual"
     meta:
       title:
         location_sport: "Partidos de %{sport} en %{location} — GetCourt"

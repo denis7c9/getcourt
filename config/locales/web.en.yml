@@ -302,23 +302,33 @@ en:
         many: "%{count} errors prohibited this game from being saved:"
         other: "%{count} errors prohibited this game from being saved:"
       repeat: Repeating the schedule
-      repeat_hint: "Game dates are ticked in the calendar above. Leave both boxes below unticked and games happen only on those dates."
+      repeat_none: No repeat
+      repeat_weekly: Weekly
+      repeat_monthly: Monthly
+      repeat_how_it_works: How repeating works
+      repeat_hint: "Game dates are ticked in the calendar above. Choose a repeat mode to continue the series automatically."
       recurring: Repeat weekly
       recurring_hint: "After the last ticked date the game carries on every week on the same weekdays."
       recurring_monthly: Repeat monthly
-      recurring_monthly_hint: "After the last ticked date the game carries on every month on the same days of the month."
+      recurring_monthly_hint: "After the last ticked date the game carries on every month on the same Nth weekday."
       dates_hint: "Tick as many days as you need — even “Mon and Thu this week, Mon and Wed the next”. It still stays one game: after each session its date moves on to the next one, the line-up is reset, and prebooking lets players take a slot on any upcoming date."
       dates_mode_dates: "Sessions ticked: %{count}"
       dates_mode_weekly: "then every week on %{days}"
       dates_mode_monthly: "then every month on days %{days}"
+      dates_mode_monthly_weekday: "then every month: %{rules}"
       dates_mode_finite: "no repeat — the series ends after the last date"
+      dates_mode_next: "Next: %{dates}"
+      dates_mode_fifth_warning: "Months without a 5th occurrence of that weekday skip only that repeat."
+      month_ordinals: ["1st", "2nd", "3rd", "4th", "5th"]
+      weekday_ordinal_suffixes: []
+      short_months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
       dates_previous_month: Previous month
       dates_next_month: Next month
       prebooking: Enable prebooking
       prebooking_hint: Players can reserve slots for upcoming dates.
       prebooking_note: 'Note: prebooking slots will be created after saving the game.'
-      prebooking_locked: Prebooking can be enabled only for repeating (weekly) games.
-      prebooking_locked_hint: Check "Repeat weekly" to enable prebooking.
+      prebooking_locked: Prebooking is available only for multi-date or repeating games.
+      prebooking_locked_hint: Select several dates or enable repeat above to turn on prebooking.
       section_schedule: When
       section_between_sessions: Between sessions
       section_players: Players and format

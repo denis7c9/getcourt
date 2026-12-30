@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_105500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_153000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_105500) do
     t.boolean "release_court_on_reset", default: false, null: false
     t.boolean "reset_lineup", default: true, null: false
     t.string "guest_coach_name"
+    t.string "monthly_recurrence_mode", default: "weekday", null: false
     t.index ["coach_id"], name: "index_games_on_coach_id"
     t.index ["court_id"], name: "index_games_on_court_id"
     t.index ["ends_on"], name: "index_games_on_ends_on"

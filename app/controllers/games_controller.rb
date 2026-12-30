@@ -169,9 +169,15 @@ class GamesController < ApplicationController
   def prebooking_fragment
     if params[:game_id].present?
       @game = Game.find_by(id: params[:game_id]) || Game.new
-      @game.recurring = ActiveModel::Type::Boolean.new.cast(params[:recurring])
     else
-      @game = Game.new(recurring: ActiveModel::Type::Boolean.new.cast(params[:recurring]))
+      @game = Game.new
+    end
+
+    if params[:repeat_mode].present?
+      @game.repeat_mode = params[:repeat_mode]
+    elsif params.key?(:recurring) || params.key?(:recurring_monthly)
+      @game.recurring = ActiveModel::Type::Boolean.new.cast(params[:recurring]) if params.key?(:recurring)
+      @game.recurring_monthly = ActiveModel::Type::Boolean.new.cast(params[:recurring_monthly]) if params.key?(:recurring_monthly)
     end
 
     render partial: "games/prebooking_fragment", locals: { game: @game }
@@ -448,7 +454,7 @@ class GamesController < ApplicationController
   end
 
   def game_params
-    params.require(:game).permit(:court_id, :kind, :recurring, :recurring_monthly, :occurrences_per_week, :with_coach, :coach_id, :second_coach_id, :guest_coach_name, :date, :dates, :time, :players_count, :skill_level, :sport, :surface, :environment, :prebooking_enabled, :reset_lineup, :release_court_on_reset, :urgent_player_search, :duration_minutes, :comment)
+    params.require(:game).permit(:court_id, :kind, :repeat_mode, :monthly_recurrence_mode, :recurring, :recurring_monthly, :occurrences_per_week, :with_coach, :coach_id, :second_coach_id, :guest_coach_name, :date, :dates, :time, :players_count, :skill_level, :sport, :surface, :environment, :prebooking_enabled, :reset_lineup, :release_court_on_reset, :urgent_player_search, :duration_minutes, :comment)
   end
 
   def display_date(game)
@@ -527,9 +533,12 @@ class GamesController < ApplicationController
       }
     end
 
-    # recurring / weekly
+    # recurring / weekly / monthly
     if game.respond_to?(:recurring) && game.recurring?
       badges << { text: I18n.t("games.badges.weekly"),
+                  classes: "inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 mr-2" }
+    elsif game.respond_to?(:recurring_monthly) && game.recurring_monthly?
+      badges << { text: I18n.t("games.badges.monthly"),
                   classes: "inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 mr-2" }
     end
 

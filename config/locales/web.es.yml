@@ -303,26 +303,36 @@ es:
         many: "%{count} errores impidieron guardar el partido:"
         other: "%{count} errores impidieron guardar el partido:"
       repeat: Repetición del calendario
-      repeat_hint: "Las fechas de los partidos se marcan en el calendario de arriba. Si no marcas ninguna casilla, solo se jugará en esas fechas."
+      repeat_none: Sin repetir
+      repeat_weekly: Semanal
+      repeat_monthly: Mensual
+      repeat_how_it_works: "¿Cómo funciona la repetición?"
+      repeat_hint: "Las fechas se marcan en el calendario de abajo. Elige cómo repetir la serie automáticamente."
       recurring: Repetir cada semana
       recurring_hint: "Tras la última fecha marcada el partido sigue cada semana en los mismos días de la semana."
       recurring_monthly: Repetir cada mes
-      recurring_monthly_hint: "Tras la última fecha marcada el partido sigue cada mes en los mismos días del mes."
+      recurring_monthly_hint: "Tras la última fecha marcada el partido sigue cada mes en el mismo día ordinal de la semana."
       dates_hint: "Marca tantos días como necesites, incluso «lun y jue esta semana, lun y mié la siguiente». Sigue siendo un único partido: tras cada sesión su fecha pasa a la siguiente, la lista de jugadores se reinicia y en la reserva previa se puede ocupar una plaza en cualquier fecha futura."
       dates_mode_dates: "Sesiones marcadas: %{count}"
       dates_mode_weekly: "después cada semana: %{days}"
       dates_mode_monthly: "después cada mes, días %{days}"
+      dates_mode_monthly_weekday: "después cada mes: %{rules}"
       dates_mode_finite: "sin repetición: la serie termina tras la última fecha"
+      dates_mode_next: "Próximas: %{dates}"
+      dates_mode_fifth_warning: "Si un mes no tiene una 5.ª semana con ese día, solo se omite esa repetición."
+      month_ordinals: ["1.º", "2.º", "3.º", "4.º", "5.º"]
+      weekday_ordinal_suffixes: []
+      short_months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
       dates_previous_month: Mes anterior
       dates_next_month: Mes siguiente
       prebooking: Activar reserva previa
       prebooking_hint: Los jugadores podrán reservar plazas para las próximas fechas.
       prebooking_note: 'Nota: las plazas de reserva previa se crearán al guardar el
         partido.'
-      prebooking_locked: La reserva previa solo se puede activar en partidos recurrentes
-        (semanales).
-      prebooking_locked_hint: Marca «Repetir cada semana» para activar la reserva
-        previa.
+      prebooking_locked: La reserva previa solo está disponible para partidos con varias
+        fechas o con repetición.
+      prebooking_locked_hint: Selecciona varias fechas o activa la repetición arriba
+        para habilitar la reserva previa.
       section_schedule: Cuándo
       section_between_sessions: Entre sesiones
       section_players: Jugadores y formato

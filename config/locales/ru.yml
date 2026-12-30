@@ -337,6 +337,7 @@ ru:
         many: "%{count} мест осталось — %{taken}/%{required}"
         other: "%{count} места осталось — %{taken}/%{required}"
       weekly: "Еженедельно"
+      monthly: "Ежемесячно"
     meta:
       title:
         location_sport: "%{sport}: игры в %{location} — GetCourt"

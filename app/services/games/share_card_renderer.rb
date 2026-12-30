@@ -248,7 +248,11 @@ module Games
         badges << { style: :environment, text: game.environment_label } if game.environment_label.present?
         badges << { style: :training, text: I18n.t("games.badges.training") } if game.training?
         badges << { style: :coach, text: I18n.t("games.badges.coach") } if game.with_coach?
-        badges << { style: :weekly, text: I18n.t("games.badges.weekly") } if game.recurring?
+        if game.recurring?
+          badges << { style: :weekly, text: I18n.t("games.badges.weekly") }
+        elsif game.recurring_monthly?
+          badges << { style: :weekly, text: I18n.t("games.badges.monthly") }
+        end
         badges << { style: :player_search, text: I18n.t("games.badges.player_search") } if game.urgent_player_search?
         weather = weather_badge(game)
         badges << weather if weather

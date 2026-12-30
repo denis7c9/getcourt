@@ -11,6 +11,7 @@ class Game < ApplicationRecord
   after_update :remove_stale_bookings,
                if: -> { saved_change_to_coach_id? || saved_change_to_second_coach_id? || saved_change_to_date? ||
                         saved_change_to_recurring? || saved_change_to_recurring_monthly? ||
+                        saved_change_to_monthly_recurrence_mode? ||
                         saved_change_to_recurrence_days? || saved_change_to_occurrence_dates? }
 
   belongs_to :tournament, optional: true
@@ -62,6 +63,7 @@ class Game < ApplicationRecord
 
   SURFACES = Court::SURFACES
   KINDS = %w[game training].freeze
+  MONTHLY_RECURRENCE_MODES = %w[weekday day_of_month].freeze
   ENVIRONMENTS = %w[indoor outdoor].freeze
   DEFAULT_PLAYERS = 4
   COACH_INVITATION_STATUSES = %w[pending accepted declined].freeze
@@ -72,6 +74,7 @@ class Game < ApplicationRecord
   # A tournament game follows the tournament schedule, so the standalone game options don't apply.
   before_validation :drop_options_managed_by_tournament, if: -> { tournament_id.present? }
   before_validation :normalize_coach_assignment
+  before_validation :adopt_weekday_monthly_mode
   before_validation :normalize_recurrence_days
   before_validation :keep_lineup_reset_for_single_games
   before_save :remember_last_occurrence
@@ -83,6 +86,7 @@ class Game < ApplicationRecord
   validates :surface, inclusion: { in: SURFACES }, allow_blank: true
   validates :environment, inclusion: { in: ENVIRONMENTS }, allow_blank: true
   validates :kind, inclusion: { in: KINDS }
+  validates :monthly_recurrence_mode, inclusion: { in: MONTHLY_RECURRENCE_MODES }
   validates :coach_invitation_status, inclusion: { in: COACH_INVITATION_STATUSES }, allow_nil: true
   validates :second_coach_invitation_status, inclusion: { in: COACH_INVITATION_STATUSES }, allow_nil: true
   validates :guest_coach_name, length: { maximum: 50 }
@@ -247,14 +251,52 @@ class Game < ApplicationRecord
     recurrence_weekdays.map { |wday| date + ((wday - date.wday) % 7) }.sort
   end
 
-  # Числа месяца, по которым идёт ежемесячный повтор: 7-е и 21-е — [7, 21].
+  def self.weekday_of_month(day)
+    date = day.to_date
+    [ ((date.day - 1) / 7) + 1, date.wday ]
+  end
+
+  def monthly_by_weekday?
+    monthly_recurrence_mode != "day_of_month"
+  end
+
+  def repeat_mode
+    return "legacy_both" if recurring? && recurring_monthly?
+    return "weekly" if recurring?
+    return "monthly" if recurring_monthly?
+
+    "none"
+  end
+
+  def repeat_mode=(value)
+    case value.to_s
+    when "none"
+      self.recurring = false
+      self.recurring_monthly = false
+    when "weekly"
+      self.recurring = true
+      self.recurring_monthly = false
+    when "monthly"
+      was_monthly = recurring_monthly? && !recurring?
+      self.recurring = false
+      self.recurring_monthly = true
+      self.monthly_recurrence_mode = "weekday" unless was_monthly
+    end
+  end
+
+  # Числа месяца, по которым идёт ежемесячный повтор (legacy): 7-е и 21-е — [7, 21].
   def recurrence_month_days
     scheduled_dates.map(&:day).uniq.sort
   end
 
+  # Порядковые дни недели в месяце: 1-й пн, 3-я сб — [[1, 1], [3, 6]].
+  def recurrence_monthly_weekdays
+    scheduled_dates.map { |day| self.class.weekday_of_month(day) }.uniq.sort
+  end
+
   # Занятие ли это? Отмеченные даты — всегда, а за последней из них расписание
-  # продолжают галки: еженедельно по тем же дням недели, ежемесячно по тем же
-  # числам.
+  # продолжают правила повтора: еженедельно по дням недели или ежемесячно
+  # (по порядковому дню недели у новых игр, по числу месяца у legacy-серий).
   def occurrence_date?(candidate)
     return false if candidate.blank? || date.blank?
 
@@ -267,8 +309,13 @@ class Game < ApplicationRecord
   # Продолжает ли расписание эту дату за своей последней отметкой.
   def repeats_on?(candidate)
     return true if recurring? && recurrence_weekdays.include?(candidate.wday)
+    return false unless recurring_monthly?
 
-    recurring_monthly? && recurrence_month_days.include?(candidate.day)
+    if monthly_by_weekday?
+      recurrence_monthly_weekdays.include?(self.class.weekday_of_month(candidate))
+    else
+      recurrence_month_days.include?(candidate.day)
+    end
   end
 
   def tournament_game?
@@ -372,6 +419,13 @@ class Game < ApplicationRecord
     update_column(:post_game_stats_reminder_job_id, nil)
   end
 
+  def adopt_weekday_monthly_mode
+    return unless persisted? && recurring_monthly? && !recurring?
+    return unless recurring_was || !recurring_monthly_was
+
+    self.monthly_recurrence_mode = "weekday"
+  end
+
   # Расписание живёт только у серии. И если дату перенесли мимо расписания —
   # например, из телеграм-бота, где выбирают один день, — старые дни недели уже
   # не про эту серию: оставляем день новой даты.
@@ -398,7 +452,7 @@ class Game < ApplicationRecord
 
   def prebooking_requires_recurring
     if prebooking_enabled? && !series?
-      errors.add(:prebooking_enabled, "can be enabled only for repeating (weekly) games")
+      errors.add(:prebooking_enabled, "can be enabled only for repeating games or multi-date series")
     end
   end
 
@@ -804,7 +858,7 @@ class Game < ApplicationRecord
   # Занятие, чей состав сейчас в игре: у серии — ближайшее вхождение, у
   # разовой — её дата.
   def chat_window_occurrence
-    recurring? ? (next_date || date) : date
+    series? ? (next_date || date) : date
   end
 
   def previous_occurrence_before_next_date
@@ -961,6 +1015,7 @@ class Game < ApplicationRecord
   def remove_stale_bookings
     coach_prebookings.where.not(coach_id: assigned_coach_ids).delete_all
     return unless saved_change_to_date? || saved_change_to_recurring? || saved_change_to_recurring_monthly? ||
+                  saved_change_to_monthly_recurrence_mode? ||
                   saved_change_to_recurrence_days? || saved_change_to_occurrence_dates?
 
     unless series? && date.present?

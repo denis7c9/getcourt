@@ -103,7 +103,11 @@
 
       <% if game.respond_to?(:recurring) && game.recurring? %>
         <span class="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-500/15 dark:text-purple-200">
-        <%= t("games.badges.weekly") %>
+          <%= t("games.badges.weekly") %>
+        </span>
+      <% elsif game.respond_to?(:recurring_monthly) && game.recurring_monthly? %>
+        <span class="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-500/15 dark:text-purple-200">
+          <%= t("games.badges.monthly") %>
         </span>
       <% end %>
 

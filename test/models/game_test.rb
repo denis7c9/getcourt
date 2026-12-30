@@ -12,7 +12,7 @@ class GameTest < ActiveSupport::TestCase
     game = Game.new(court: courts(:one), user: users(:one), date: Date.current, recurring: false, prebooking_enabled: true)
 
     assert_not game.valid?
-    assert_includes game.errors[:prebooking_enabled], "can be enabled only for repeating (weekly) games"
+    assert_includes game.errors[:prebooking_enabled], "can be enabled only for repeating games or multi-date series"
   end
 
   test "surface must be available at the selected court" do
@@ -917,17 +917,57 @@ class GameTest < ActiveSupport::TestCase
     assert_nil game.reload.ends_on, "бесконечная серия не заканчивается"
   end
 
-  test "the monthly box carries the schedule on by days of the month" do
+  test "new monthly games carry the schedule on by Nth weekday of the month" do
+    # 2026-09-07 is 1st Monday, 2026-09-10 is 2nd Thursday
     game = Game.create!(court: courts(:one), user: users(:one), time: "18:00", kind: "game", recurring_monthly: true,
+                        date: Date.new(2026, 9, 7), occurrence_dates: %w[2026-09-07 2026-09-10])
+
+    assert_equal "weekday", game.monthly_recurrence_mode
+    assert game.occurrence_date?(Date.new(2026, 10, 5)), "1st Monday of October"
+    assert game.occurrence_date?(Date.new(2026, 10, 8)), "2nd Thursday of October"
+    assert game.occurrence_date?(Date.new(2026, 11, 12)), "2nd Thursday of November"
+    assert_not game.occurrence_date?(Date.new(2026, 10, 7))
+    assert_not game.occurrence_date?(Date.new(2026, 10, 10))
+
+    travel_to Time.zone.local(2026, 9, 11, 12, 0) do
+      assert_equal Date.new(2026, 10, 5), game.next_date
+      assert_equal Date.new(2026, 10, 5), game.chat_window_occurrence
+    end
+  end
+
+  test "a 5th-weekday monthly game skips months without a 5th occurrence" do
+    # 2026-10-31 is the 5th Saturday of October 2026; November & December 2026 have only 4 Saturdays
+    game = Game.create!(court: courts(:one), user: users(:one), time: "18:00", kind: "game", recurring_monthly: true,
+                        date: Date.new(2026, 10, 31), occurrence_dates: %w[2026-10-31])
+
+    assert_not game.occurrence_date?(Date.new(2026, 11, 28))
+    assert_not game.occurrence_date?(Date.new(2026, 12, 26))
+    assert game.occurrence_date?(Date.new(2027, 1, 30)), "5th Saturday of January 2027"
+
+    travel_to Time.zone.local(2026, 11, 1, 12, 0) do
+      assert_equal Date.new(2027, 1, 30), game.next_date
+    end
+  end
+
+  test "legacy day_of_month monthly games preserve their day-of-month schedule" do
+    game = Game.create!(court: courts(:one), user: users(:one), time: "18:00", kind: "game", recurring_monthly: true,
+                        monthly_recurrence_mode: "day_of_month",
                         date: Date.new(2026, 9, 7), occurrence_dates: %w[2026-09-07 2026-09-10])
 
     assert game.occurrence_date?(Date.new(2026, 10, 7))
     assert game.occurrence_date?(Date.new(2026, 11, 10))
-    assert_not game.occurrence_date?(Date.new(2026, 10, 8))
+    assert_not game.occurrence_date?(Date.new(2026, 10, 5))
 
-    travel_to Time.zone.local(2026, 9, 11, 12, 0) do
-      assert_equal Date.new(2026, 10, 7), game.next_date
-    end
+    # Re-assigning repeat_mode="monthly" when already monthly keeps legacy rule
+    game.repeat_mode = "monthly"
+    game.save!
+    assert_equal "day_of_month", game.reload.monthly_recurrence_mode
+
+    # Explicitly switching away and back adopts the new weekday-of-month rule
+    game.repeat_mode = "weekly"
+    game.repeat_mode = "monthly"
+    game.save!
+    assert_equal "weekday", game.reload.monthly_recurrence_mode
   end
 
   # Предзапись раньше зависела от галки недельного повтора: у расписания из
@@ -943,6 +983,6 @@ class GameTest < ActiveSupport::TestCase
     game = Game.new(court: courts(:one), user: users(:one), date: Date.new(2026, 9, 7), prebooking_enabled: true)
 
     assert_not game.valid?
-    assert_includes game.errors[:prebooking_enabled], "can be enabled only for repeating (weekly) games"
+    assert_includes game.errors[:prebooking_enabled], "can be enabled only for repeating games or multi-date series"
   end
 end
