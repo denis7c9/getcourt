@@ -2,7 +2,7 @@
 # =============================================================================
 # Cut a GetCourt release from this machine.
 #
-# Bumps the version from the last v* tag, tags main with the highlights as the
+# Bumps the version from the last v* tag, tags master with the highlights as the
 # tag message and pushes the tag. Everything else — the CI check, the release
 # notes and the GitHub Release itself — happens in .github/workflows/release.yml
 # on that push, and script/deploy on the server picks the release up within
@@ -32,19 +32,19 @@ HIGHLIGHTS="${2:-}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-# ---- The tag must point at what is on origin/main -----------------------------
-git fetch origin main --tags --quiet
+# ---- The tag must point at what is on origin/master ---------------------------
+git fetch origin master --tags --quiet
 
-if [[ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]]; then
-  echo "Switch to main first — releases are cut from main only." >&2
+if [[ "$(git rev-parse --abbrev-ref HEAD)" != "master" ]]; then
+  echo "Switch to master first — releases are cut from master only." >&2
   exit 1
 fi
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "The working tree is not clean — commit or stash first." >&2
   exit 1
 fi
-if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
-  echo "Local main differs from origin/main — pull (or push) first." >&2
+if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/master)" ]]; then
+  echo "Local master differs from origin/master — pull (or push) first." >&2
   exit 1
 fi
 

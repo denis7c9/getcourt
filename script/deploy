@@ -3,7 +3,7 @@
 # GetCourt auto-deploy script
 # Deploys the latest GitHub Release: checks CI on its commit, runs build steps,
 # restarts the app and announces the release in social networks. A merge into
-# main deploys nothing by itself — releases are cut by .github/workflows/release.yml.
+# master deploys nothing by itself — releases are cut by .github/workflows/release.yml.
 #
 # Usage:
 #   script/deploy                 # deploy the latest release (checks CI)
@@ -297,7 +297,7 @@ DEPLOY_NEW_HEAD="$REMOTE_HEAD"
 if [[ "$FORCE" == false ]]; then
   log "Checking GitHub Actions CI status..."
 
-  # Ask for runs on the release commit itself: the newest run on main may
+  # Ask for runs on the release commit itself: the newest run on master may
   # belong to a commit merged after the release was cut.
   if ! gh_api "https://api.github.com/repos/$GITHUB_REPO/actions/workflows/$CI_WORKFLOW/runs?head_sha=$REMOTE_HEAD&per_page=1&status=completed"; then
     log "$(gh_api_error) Skipping deploy (will retry next run)."
