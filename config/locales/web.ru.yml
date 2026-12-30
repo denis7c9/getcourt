@@ -677,7 +677,7 @@ ru:
       skill_levels: Уровни игры
       skill_levels_hint: Укажите свой уровень для каждого вида спорта.
       coach: Я тренер
-      coach_hint_html: Ваш профиль появится в разделе „%{link}“, а ученики смогут найти вас через Google и Яндекс.
+      coach_hint_html: Ваш профиль появится в разделе %{link}, а ученики смогут найти вас через Google и Яндекс.
       coach_hint_link: Тренеры
       coach_features_title: Возможности тренера
       coach_features:

@@ -667,7 +667,7 @@ en:
       skill_levels: Skill levels
       skill_levels_hint: Set your skill level for each sport.
       coach: I am a coach
-      coach_hint_html: Your profile will appear in the "%{link}" section, and students will be able to find you through Google and Yandex.
+      coach_hint_html: Your profile will appear in the %{link} section, and students will be able to find you through Google and Yandex.
       coach_hint_link: Coaches
       coach_features_title: Coach features
       coach_features:
