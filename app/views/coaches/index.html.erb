@@ -50,7 +50,9 @@
               <span class="font-medium text-gray-800 dark:text-slate-200"><%= t("coaches.index.telegram_label") %>:</span>
               <%= link_to "@#{tg}", "https://t.me/#{tg}", target: "_blank", rel: "noopener nofollow", class: "text-indigo-600 dark:text-indigo-400 hover:underline" %>
             </p>
-          <% elsif coach.email.present? && !coach.telegram_generated_email? %>
+          <% end %>
+
+          <% if coach.email.present? && !coach.telegram_generated_email? %>
             <p class="mt-1 text-sm text-gray-700 dark:text-slate-300">
               <span class="font-medium text-gray-800 dark:text-slate-200"><%= t("coaches.index.email_label") %>:</span>
               <%= mail_to coach.email, coach.email, class: "text-indigo-600 dark:text-indigo-400 hover:underline" %>
