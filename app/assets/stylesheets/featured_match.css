@@ -3,10 +3,15 @@
   background: linear-gradient(135deg, #0f1a2e 0%, #141824 60%, #1a1230 100%);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
+  corner-shape: squircle;
   color: #fff;
   padding: 14px 16px;
   position: relative;
   overflow: hidden;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 27.44px;
+  }
 }
 
 .featured-match-banner::before {
@@ -165,10 +170,15 @@
   flex: 0 0 100%;
   scroll-snap-align: center;
   border-radius: 12px;
+  corner-shape: squircle;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   max-height: 380px;
   background: #000;
+
+  @supports (corner-shape: squircle) {
+    border-radius: 20.58px;
+  }
 }
 
 .featured-match-banner .photo-bg {
