@@ -144,3 +144,43 @@
     display: none;
   }
 }
+
+/* Native CSS equivalent of postcss-smooth-corners:
+   scale border-radius by 1.715 when squircle corners are supported so they
+   match the visual size of standard round corners. Pills / rounded-full stay round. */
+@supports (corner-shape: squircle) {
+  :root,
+  :host {
+    --radius-sm: 0.4288rem;
+    --radius-md: 0.6431rem;
+    --radius-lg: 0.8575rem;
+    --radius-xl: 1.2863rem;
+    --radius-2xl: 1.715rem;
+  }
+
+  .rounded,
+  .rounded-md,
+  .rounded-lg,
+  .rounded-xl,
+  .rounded-2xl,
+  .rounded-t-md,
+  .rounded-tl-sm,
+  .rounded-br-sm,
+  .rounded-bl-sm,
+  .rounded-\[1\.5rem\],
+  .rounded-\[2rem\] {
+    corner-shape: squircle;
+  }
+
+  .rounded {
+    border-radius: 0.4288rem;
+  }
+
+  .rounded-\[1\.5rem\] {
+    border-radius: 2.5725rem;
+  }
+
+  .rounded-\[2rem\] {
+    border-radius: 3.43rem;
+  }
+}
